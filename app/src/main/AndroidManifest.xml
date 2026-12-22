@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Legacy Bluetooth permissions are only honoured below Android 12 -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <!-- Connecting to a paired device on Android 12 and newer -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Without it the foreground service notification is not shown in the drawer on Android 13+ -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Music collection, to locate the track announced by a player -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+
+    <!-- Head unit services the app binds to. Required for package visibility on Android 11+ -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN_UI" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="com.yandex.runtime.rpc.IServiceImpl" />
+        </intent>
+    </queries>
+
+    <application
+        android:name=".App"
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Mondeo">
+        <!--
+            Nothing is fixed about this activity: no orientation, no aspect ratio, no limits on
+            resizing. It takes the whole window it is given in any posture, in split-screen and in
+            a desktop window, and the layouts follow the size of the window (ui/MainScreen.kt).
+        -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/device_filter" />
+        </activity>
+
+        <!--
+            The service is started as soon as the app runs, before the USB adapter or Bluetooth
+            module is necessarily attached, so the "connectedDevice" type cannot be used: its
+            runtime prerequisites are checked in startForeground() and would crash the app.
+        -->
+        <service
+            android:name=".services.EndlessService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the serial link (USB or Bluetooth) to the car instrument cluster emulator alive" />
+        </service>
+
+        <!-- Only the system can bind, thanks to the permission below -->
+        <service android:name=".services.MyNotificationListener"
+            android:label="Перехват уведомлений"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <receiver android:enabled="true" android:name=".receivers.UsbPermissionReceiver" android:exported="false" />
+
+        <receiver android:enabled="true" android:name=".receivers.StartReceiver" android:exported="true" android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            <intent-filter>
+                <action android:name="com.android.music.metachanged" />
+                <action android:name="com.android.music.playstatechanged" />
+                <action android:name="com.android.music.playbackcomplete" />
+                <action android:name="com.android.music.queuechanged" />
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+
+
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+                <action android:name="ACTION_NEXT_ALARM_CLOCK_CHANGED"/>
+                <action android:name="android.intent.action.ACTION_NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED"/>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED"/>
+
+
+                <action android:name="com.maxmpz.audioplayer.TRACK_CHANGED"/>
+                <action android:name="net.easyconn.bt.checkstatus"/>
+                <action android:name="net.easyconn.a2dp.acquire"/>
+                <action android:name="net.easyconn.a2dp.release"/>
+                <action android:name="com.didi365.showscreen.a2dp.acquire"/>
+                <action android:name="forfan.intent.action.ACCELERATION"/>
+                <action android:name="forfan.intent.action.MUTE"/>
+                <action android:name="forfan.intent.action.VOLUME"/>
+                <action android:name="forfan.intent.action.BRIGHTNESS"/>
+                <action android:name="forfan.intent.action.BLUETOOTH"/>
+                <action android:name="forfan.intent.action.VOLUMEUP"/>
+                <action android:name="forfan.intent.action.VOLUMEDN"/>
+                <action android:name="forfan.intent.action.SCREENOFF"/>
+                <action android:name="forfan.intent.action.MODE"/>
+                <action android:name="com.ts.media.listupdate"/>
+                <action android:name="android.net.wifi.STATE_CHANGE"/>
+                <action android:name="ActivityWarm_Closed"/>
+                <action android:name="txz_get_weather_data"/>
+                <action android:name="com.glsx.ddbox.action.VOICE"/>
+
+                <action android:name="android.intent.action.REBOOT"/>
+                <category android:name="android.intent.category.DEFAULT" />
+
+                <data android:scheme="package"/>
+
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>

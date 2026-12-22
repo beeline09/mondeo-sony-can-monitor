@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        The window is painted with the colour of the app's surfaces. The activity is recreated
+        when the screen turns, folds or is resized, and a window of another colour would flash
+        before the new one is drawn.
+    -->
+    <style name="Theme.Mondeo" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

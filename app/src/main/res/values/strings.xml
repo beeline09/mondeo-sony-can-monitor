@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MondeoConver+ Support</string>
+
+    <string name="tab_off">OFF</string>
+    <string name="tab_mp3">MP3</string>
+    <string name="tab_radio">RADIO</string>
+    <string name="tab_navigation">NAVIGATION</string>
+    <string name="tab_volumes">VOLUMES</string>
+    <string name="tab_aux">AUX</string>
+
+    <string name="mode_off">Выключено</string>
+    <string name="mode_aux">AUX</string>
+
+    <!-- Service notification and the status chip, see ConnectionState.describe -->
+    <string name="status_not_configured">Подключение не настроено</string>
+    <string name="status_waiting">Ожидание подключения устройства</string>
+    <string name="status_connecting">Подключение…</string>
+    <string name="status_connected_usb">Подключено по USB</string>
+    <string name="status_connected_bluetooth">Подключено по Bluetooth</string>
+    <string name="status_usb_permission">Нужно разрешить доступ к USB-устройству</string>
+    <string name="status_bluetooth_permission">Нужно разрешить доступ к Bluetooth</string>
+    <string name="status_connection_error">Ошибка подключения: %1$s</string>
+
+    <string name="notification_channel_name">Поддержка Convers+. НЕ ВЫКЛЮЧАТЬ!!!</string>
+    <string name="notification_channel_description">Сервис эмулятора приборной панели Convers+</string>
+    <string name="notification_title">Сервис поддержки Convers+</string>
+    <string name="notification_waiting">Ожидание подключения…</string>
+
+    <string name="permission_notifications">Без разрешения на уведомления сервис не виден в шторке, и его легко закрыть случайно</string>
+    <string name="permission_notification_listener">Чтобы показывать навигацию на приборной панели, нужен доступ к уведомлениям</string>
+    <string name="permission_media">Чтобы показывать название и номер трека, нужен доступ к музыке</string>
+    <string name="permission_allow">Разрешить</string>
+    <string name="permission_open_settings">Открыть настройки</string>
+
+    <string name="connection_title">Подключение</string>
+    <string name="connection_back">Назад</string>
+    <string name="connection_type_usb">USB</string>
+    <string name="connection_type_bluetooth">Bluetooth</string>
+    <string name="connection_usb_section">USB-устройства</string>
+    <string name="connection_usb_empty">USB-устройства не найдены. Подключите адаптер и обновите список.</string>
+    <string name="connection_usb_port">Порт %1$d</string>
+    <string name="connection_usb_ids">Vendor %1$04X, Product %2$04X</string>
+    <string name="connection_refresh">Обновить</string>
+    <string name="connection_bluetooth_section">Спаренные устройства</string>
+    <string name="connection_bluetooth_empty">Нет спаренных устройств</string>
+    <string name="connection_bluetooth_unnamed">Без названия</string>
+    <string name="connection_bluetooth_permission">Чтобы видеть спаренные устройства и подключаться к ним, разрешите доступ к Bluetooth</string>
+    <string name="connection_selected">Выбрано</string>
+
+    <string name="mp3_folder">Название папки</string>
+    <string name="mp3_file">Имя файла</string>
+    <string name="mp3_artist">Исполнитель</string>
+    <string name="mp3_track">Название трека</string>
+    <string name="mp3_album">Альбом</string>
+    <string name="mp3_clear">Очистить</string>
+    <string name="mp3_tracks_count">Кол-во треков</string>
+    <string name="mp3_track_number">№ трека</string>
+    <string name="mp3_play">PLAY</string>
+    <string name="mp3_pause">PAUSE</string>
+    <string name="value_minus">Минус</string>
+    <string name="value_plus">Плюс</string>
+
+    <string name="radio_frequency">Частота радио</string>
+    <string name="radio_rds">RDS строка</string>
+    <string name="radio_frequency_mhz">%1$.2f MHz</string>
+    <string name="radio_frequency_khz">%1$d kHz</string>
+    <string name="radio_station_number">Номер станции</string>
+    <string name="radio_traffic_announcement">Traffic Announcement</string>
+
+    <string name="nav_switch">Навигация</string>
+    <string name="nav_on">Вкл.</string>
+    <string name="nav_off">Выкл.</string>
+    <string name="nav_show_full_distance">Общая дистанция</string>
+    <string name="nav_show_distance_to_action">Дист. до препятствия</string>
+    <string name="nav_distance_to_action">Расст. до преп.: %1$.2f км</string>
+    <string name="nav_full_distance">Общее расст.: %1$d</string>
+    <string name="nav_route_progress">Пройдено</string>
+    <string name="nav_arrow">Стрелка %1$s</string>
+    <string name="nav_selected_arrow">Выбранная стрелка</string>
+
+    <string name="volume_main">Основная громкость</string>
+    <string name="volume_navigation">Громкость навигатора</string>
+    <string name="volume_traffic">Громкость TrafficAnnouncement (TA)</string>
+    <string name="volume_voice">Громкость голосового помощника</string>
+    <string name="volume_phone">Громкость телефона</string>
+    <string name="volume_note">Эти уровни никуда не отправляются: приборная панель не принимает их в используемом протоколе</string>
+    <string name="volume_value">%1$s: %2$d</string>
+</resources>
