@@ -500,11 +500,14 @@ class ClusterLink(
                         player.open(shown.path)
                     }
                     when (val chosen = levelLines[current.id]?.getOrNull(event.id)) {
-                        // Into the folder: a new level on top of the stack. The cluster closes the list on OK;
-                        // the title makes it ask for the new level when the list is opened again («вправо»)
+                        // Into the folder: a new level on top of the stack. The cluster closes the list on OK, and
+                        // «вправо» is the only way to open it again — inside the list the cluster does not act on
+                        // «вправо» at all (on the stand, 2026-12-29) —; the title makes it ask for the new level then.
+                        // What OK starts is the folder's first track: the cluster shows it on the screen of the disc
                         is BrowseLine.SubFolder -> {
                             levels = levels + Level(newLevelId(), chosen.path)
-                            player.choose(chosen, byCluster = true)
+                            player.open(chosen.path)
+                            firstTrack(chosen.path)?.let { player.choose(it, byCluster = true) }
                             scope.launch { announce() }
                         }
                         is BrowseLine.Track -> player.choose(chosen, byCluster = true)
@@ -952,21 +955,41 @@ class ClusterLink(
      * OK on a line of the list of the module: the frame 0x1FB with the number of the line — its place in the list
      * the cluster shows, whatever number the app gave the record. A track is played, as OK on a track in the list
      * of the disc; a folder is not opened — «вправо» does that on the cluster, and the page of the cluster closes on
-     * OK anyway. The line is taken from the list the app believes the cluster is on; after «влево», which is not
+     * OK anyway. A folder — or a category of the iPod — starts its first track, the first one met inside it
+     * ([firstPlay]). The line is taken from the list the app believes the cluster is on; after «влево», which is not
      * told, that may be another list, and the choice is wrong once — the cluster asks for the top of the list again
      * after OK, and the app is back at the root.
      */
     private fun onModuleSelect(event: ClusterEvent.ModuleSelect) {
         moduleAfterChoice = true
         moduleAfterChoiceAt = now()
-        val line = moduleLines(modulePlace).getOrNull(event.id - 1) as? ModuleLine.Play ?: return
-        if (emulationOn.value) line.track?.let { player.choose(it, byCluster = true) }
+        if (!emulationOn.value) return
+        when (val line = moduleLines(modulePlace).getOrNull(event.id - 1)) {
+            is ModuleLine.Play -> line.track?.let { player.choose(it, byCluster = true) }
+            is ModuleLine.Into -> firstPlay(line.place)?.let { player.choose(it, byCluster = true) }
+            null -> {}
+        }
+    }
+
+    /** The first track of the list the [place] leads to, looking into the first folder of it when the list has none of its own. */
+    private fun firstPlay(place: ModulePlace, depth: Int = 0): BrowseLine.Track? {
+        if (depth > 6) return null
+        val lines = moduleEntries(place.path)
+        (lines.firstOrNull { it is ModuleLine.Play } as? ModuleLine.Play)?.let { return it.track }
+        return (lines.firstOrNull { it is ModuleLine.Into } as? ModuleLine.Into)?.let { firstPlay(it.place, depth + 1) }
     }
 
     /** The cluster walked into a folder of the library: the page of the app shows it too; the categories of the iPod have no page of their own. */
     private fun openedOnApp(place: ModulePlace) {
         val folder = if (store.state.value.music == MusicSource.IPOD) place.path.takeIf { it.firstOrNull() == IPOD_FOLDERS }?.drop(1) ?: return else place.path
         openOnApp(folder)
+    }
+
+    /** The first track of the folder of the library at [path] — or of the first folder inside it that has one. */
+    private fun firstTrack(path: List<Int>): BrowseLine.Track? {
+        val node = Library.folder(player.state.value.library, path) ?: return null
+        node.tracks.firstOrNull()?.let { return BrowseLine.Track(TrackRef(path, 0), it) }
+        return node.folders.indices.firstNotNullOfOrNull { firstTrack(path + it) }
     }
 
     /** The cluster walked into a folder: the page of the app shows it too, and the list of the disc is not told of it. */

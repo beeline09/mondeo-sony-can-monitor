@@ -275,6 +275,9 @@ internal class AdapterWire(
             // The state of the adapter's own modes: `R…` the radio, `C…` MP3, `N…` navigation, `V…` the volumes
             // (Frames.kt writes them); the kind of a command is its first letters, the rest is a number or a text
             head.length >= 2 && head[0] in "RCNV" && words.size == 1 -> modeCommand(head)
+            // `CT<P|F|T|A|B><text>` is one tag text, and the text has spaces of its own: the whole line is the command.
+            // Until 2026-12-29 such a line was cut at its first space and dropped, so only one-word tags reached the cluster
+            head.length >= 3 && head.startsWith("CT") && head[2] in TAG_KINDS -> modeCommand(line)
             // `RR <text>` and `NT <text>` from the console: the text behind the kind, without the separating space
             (head == "RR" || head == "NT") && words.size >= 2 -> modeCommand(head + line.substring(head.length).trimStart())
             else -> null

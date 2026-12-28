@@ -65,6 +65,7 @@ class EmulatorEngine(
         scope.launch { session.collectLatest { if (it) runProfile() } },
         scope.launch { session.collectLatest { if (it) runPhoneModule() } },
         scope.launch { session.collectLatest { if (it) runClusterMenu() } },
+        scope.launch { session.collectLatest { if (it) runDiscText() } },
         scope.launch { session.collectLatest { if (it) runVolumes() } },
     )
 
@@ -122,6 +123,24 @@ class EmulatorEngine(
         // mode the function is the screen's own
         delay(20)
         screenFunction(state)?.let { send(it) }
+        discText(state)?.let { send(it) }
+    }
+
+    /**
+     * The frame 4D5 of the disc while the source is the CD: without the disc text of the adapter. With that text
+     * the cluster sends the request of the type alone on OK in the list of the disc and chooses nothing, so a folder
+     * is never entered (on the stand, 2026-12-29 01:11); without it OK chooses the line — a folder is entered, a
+     * track is played. The changer needs the text: the folders are shown as the discs of its screen, and the list
+     * there is not chosen from —, so with the changer the frame of the adapter stands. Null in the other modes.
+     */
+    private fun discText(state: EmulatorState): String? {
+        if (state.mode != Mode.CD_MP3 && state.mode != Mode.BT_MUSIC) return null
+        return if (state.music == MusicSource.CD) Frames.cyclic(0x4D5, 1_000, 0) else Frames.cyclicRemove(0x4D5)
+    }
+
+    /** The source — the CD or the changer — or the mode changes: the disc text follows. */
+    private suspend fun runDiscText() {
+        store.state.map { listOf(it.mode, it.music) }.distinctUntilChanged().collect { discText(store.state.value)?.let { send(it) } }
     }
 
     /**
