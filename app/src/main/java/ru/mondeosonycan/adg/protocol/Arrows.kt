@@ -4,9 +4,9 @@ package ru.mondeosonycan.adg.protocol
 object Arrows {
 
     data class Arrow(val code: String, val description: String) {
-        /** Name of the picture in the app assets. */
+        /** Name of the picture in the app assets: decoded from the cluster firmware, 106×143 with a transparent background. */
         val assetName: String
-            get() = "arrows/$code.jpg"
+            get() = "arrows/$code.png"
     }
 
     val all: List<Arrow> = listOf(

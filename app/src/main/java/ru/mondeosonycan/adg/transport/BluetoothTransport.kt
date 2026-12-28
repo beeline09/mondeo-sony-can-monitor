@@ -14,8 +14,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -48,6 +51,18 @@ class BluetoothTransport(
 
     private val _status = MutableStateFlow<TransportStatus>(TransportStatus.Idle)
     override val status: StateFlow<TransportStatus> = _status.asStateFlow()
+
+    private val _incoming = MutableSharedFlow<String>(
+        extraBufferCapacity = INCOMING_BUFFER,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    override val incoming: SharedFlow<String> = _incoming
+
+    /** Over Bluetooth the lines end with a single CR, see [AdapterWire]. */
+    private val wire = AdapterWire({ _incoming.tryEmit(it) })
+
+    /** What the adapter told about itself; see [AdapterWire.hello]. */
+    val hello: StateFlow<AdapterHello?> = wire.hello
 
     override suspend fun connect(): Boolean {
         val address = settings.connection.value.bluetoothAddress
@@ -111,6 +126,8 @@ class BluetoothTransport(
             link = socket
             output = stream
             linkScope.launch { drain(socket, input) }
+            // The adapter tells whether it speaks protocol v2; the old one stays with the text
+            wire.start(linkScope) { write(stream, it) }
             _status.value = TransportStatus.Connected
             return@coroutineScope true
         } catch (e: IOException) {
@@ -126,12 +143,14 @@ class BluetoothTransport(
         }
     }
 
-    /** Nothing is ever read from the cluster, the incoming data is only drained. */
+    /** The adapter's ping and the requests of the cluster are cut into lines; the link lives as long as the read does not fail. */
     private fun drain(socket: BluetoothSocket, input: InputStream) {
         try {
             val buffer = ByteArray(1024)
-            while (input.read(buffer) >= 0) {
-                // Nothing to do, the link is alive as long as the read does not fail
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                wire.feed(buffer, count)
             }
         } catch (e: IOException) {
             // The link is gone
@@ -140,23 +159,31 @@ class BluetoothTransport(
         if (link === socket) lose("connection lost")
     }
 
-    override suspend fun send(frame: String) {
-        val stream = output ?: return
-        try {
+    override suspend fun send(frame: String): Int {
+        val stream = output ?: return -1
+        return try {
             // The original app ended Bluetooth frames with a single CR, the adapter expects it
-            val bytes = (frame + "\r").toByteArray(Charsets.UTF_8)
             // The lock is taken before the writing goes to its own thread, so that frames
             // sent one after another are also written one after another
-            writeLock.withLock { withContext(Dispatchers.IO) { stream.write(bytes); stream.flush() } }
+            val command = wire.encode(frame)
+            writeLock.withLock { withContext(Dispatchers.IO) { stream.write(command.bytes); stream.flush() } }
+            command.sequence
         } catch (e: IOException) {
             lose("connection lost")
+            -1
         }
+    }
+
+    /** Writes to the link from the thread of the caller: the negotiation of the wire runs before anything else is sent. */
+    private suspend fun write(stream: java.io.OutputStream, bytes: ByteArray) {
+        withContext(Dispatchers.IO) { stream.write(bytes); stream.flush() }
     }
 
     override suspend fun close() {
         val socket = link
         link = null
         output = null
+        wire.reset()
         socket?.let(::close)
         _status.value = TransportStatus.Idle
     }
@@ -165,6 +192,7 @@ class BluetoothTransport(
         val socket = link
         link = null
         output = null
+        wire.reset()
         socket?.let(::close)
         _status.value = TransportStatus.Error(message)
     }
@@ -187,6 +215,9 @@ class BluetoothTransport(
         /** Serial Port Profile. */
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
         private const val CONNECT_TIMEOUT_MS = 12_000L
+
+        /** Lines that may wait for the taker: more than a second of the adapter's fastest talk. */
+        private const val INCOMING_BUFFER = 64
 
         /** The permission the head unit has to grant since Android 12; it is only a name before that. */
         @SuppressLint("InlinedApi")

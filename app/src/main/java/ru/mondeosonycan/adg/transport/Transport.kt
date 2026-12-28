@@ -1,5 +1,6 @@
 package ru.mondeosonycan.adg.transport
 
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 sealed interface TransportStatus {
@@ -21,11 +22,21 @@ interface Transport {
 
     val status: StateFlow<TransportStatus>
 
+    /**
+     * The lines the adapter sent, without their line endings: its ping as JSON every two seconds,
+     * and the frames the cluster asks the head unit with, as `CH <id> <bytes>`, see ClusterFrame.
+     * When the reader is faster than the takers, the oldest lines are dropped.
+     */
+    val incoming: SharedFlow<String>
+
     /** Tries to open the link. Returns true when it is open, a failure is reported through [status]. */
     suspend fun connect(): Boolean
 
-    /** Writes one frame to the cluster. The line ending is added by the transport. */
-    suspend fun send(frame: String)
+    /**
+     * Writes one frame to the cluster. The line ending is added by the transport. Returns the number the
+     * adapter knows the command by in protocol v2 (its result comes as `TR <number> …`), or -1 with the text protocol.
+     */
+    suspend fun send(frame: String): Int
 
     suspend fun close()
 }

@@ -34,11 +34,14 @@ object HeadUnitMode {
 /**
  * Reads what the head unit itself is doing, through the services of its system app, and makes
  * the cluster follow it: while the head unit plays the radio or its own music, the emulator
- * shows that instead of what was picked in this app.
+ * shows that instead of what was picked in this app. Not while the emulation is on: then the
+ * cluster shows the emulated library, and the head unit is only watched, so that what it plays
+ * is shown again as soon as the emulation is off.
  */
 class HeadUnitConnector(
     private val context: Context,
     private val store: EmulatorStore,
+    private val emulationOn: StateFlow<Boolean>,
 ) {
 
     /** Work mode the head unit reported last; it stays as it is while the head unit is unreachable. */
@@ -72,7 +75,12 @@ class HeadUnitConnector(
             return@withContext
         }
         try {
-            when (val mode = service.nGetWorkMode()) {
+            val mode = service.nGetWorkMode()
+            if (emulationOn.value) {
+                _systemMode.value = mode
+                return@withContext
+            }
+            when (mode) {
                 HeadUnitMode.RADIO -> readRadio(mode)
                 HeadUnitMode.MUSIC, HeadUnitMode.BT_MUSIC -> readMusic(mode, service)
                 else -> readAnythingElse()

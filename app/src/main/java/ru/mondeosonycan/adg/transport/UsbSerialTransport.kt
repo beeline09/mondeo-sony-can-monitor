@@ -7,8 +7,13 @@ import android.hardware.usb.UsbManager
 import android.os.Build
 import com.hoho.android.usbserial.driver.UsbSerialPort
 import com.hoho.android.usbserial.util.SerialInputOutputManager
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -37,9 +42,24 @@ class UsbSerialTransport(
     private val _status = MutableStateFlow<TransportStatus>(TransportStatus.Idle)
     override val status: StateFlow<TransportStatus> = _status.asStateFlow()
 
+    private val _incoming = MutableSharedFlow<String>(
+        extraBufferCapacity = INCOMING_BUFFER,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    override val incoming: SharedFlow<String> = _incoming
+
+    /** The lines end with two CR characters over USB, see [AdapterWire]. */
+    private val wire = AdapterWire({ _incoming.tryEmit(it) })
+
+    /** What the adapter told about itself; see [AdapterWire.hello]. */
+    val hello: StateFlow<AdapterHello?> = wire.hello
+
+    /** Owns the keep-alive of the wire, as it has to outlive the call that opened the link. */
+    private val linkScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private val listener = object : SerialInputOutputManager.Listener {
-        // Nothing is ever read from the cluster, the incoming data is only drained
-        override fun onNewData(data: ByteArray) = Unit
+        // The adapter's ping and the requests of the cluster arrive here from the reading thread
+        override fun onNewData(data: ByteArray) = wire.feed(data)
 
         override fun onRunError(e: Exception) {
             lose("connection lost: ${e.message}")
@@ -87,6 +107,8 @@ class UsbSerialTransport(
                 setReadTimeout(READ_TIMEOUT_MS)
                 start()
             }
+            // The adapter tells whether it speaks protocol v2; the old one stays with the text
+            wire.start(linkScope) { serialPort.write(it, WRITE_TIMEOUT_MS) }
             _status.value = TransportStatus.Connected
             true
         } catch (e: Exception) {
@@ -119,20 +141,23 @@ class UsbSerialTransport(
         }
     }
 
-    override suspend fun send(frame: String) {
-        val serialPort = port ?: return
-        try {
+    override suspend fun send(frame: String): Int {
+        val serialPort = port ?: return -1
+        return try {
             // The original app ended USB frames with two CR characters, the adapter expects them
-            val bytes = (frame + "\r\r").toByteArray(Charsets.UTF_8)
             // The lock is taken before the writing goes to its own thread, so that frames
             // sent one after another are also written one after another
-            writeLock.withLock { withContext(Dispatchers.IO) { serialPort.write(bytes, WRITE_TIMEOUT_MS) } }
+            val command = wire.encode(frame)
+            writeLock.withLock { withContext(Dispatchers.IO) { serialPort.write(command.bytes, WRITE_TIMEOUT_MS) } }
+            command.sequence
         } catch (e: Exception) {
             lose("connection lost: ${e.message}")
+            -1
         }
     }
 
     override suspend fun close() {
+        wire.reset()
         withContext(Dispatchers.IO) {
             inputOutput?.stop()
             inputOutput = null
@@ -147,6 +172,7 @@ class UsbSerialTransport(
 
     private fun lose(message: String) {
         // Called from the reading thread too, so the reader is left to finish on its own
+        wire.reset()
         val deadPort = port
         port = null
         try {
@@ -160,5 +186,8 @@ class UsbSerialTransport(
         private const val BAUD_RATE = 115200
         private const val WRITE_TIMEOUT_MS = 2000
         private const val READ_TIMEOUT_MS = 500
+
+        /** Lines that may wait for the taker: more than a second of the adapter's fastest talk. */
+        private const val INCOMING_BUFFER = 64
     }
 }

@@ -33,6 +33,8 @@ import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -42,12 +44,15 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -55,13 +60,27 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import ru.mondeosonycan.adg.R
+import ru.mondeosonycan.adg.protocol.DeviceStream
 import ru.mondeosonycan.adg.protocol.EmulatorState
+import ru.mondeosonycan.adg.protocol.Destination
 import ru.mondeosonycan.adg.protocol.EmulatorStore
+import ru.mondeosonycan.adg.protocol.HeadUnitProfile
+import ru.mondeosonycan.adg.protocol.VolumeChannel
 import ru.mondeosonycan.adg.protocol.Mode
+import ru.mondeosonycan.adg.settings.Mp3Mode
+import ru.mondeosonycan.adg.source.ClusterLink
+import ru.mondeosonycan.adg.source.EmulatedPlayer
+import ru.mondeosonycan.adg.source.NavigatorRequest
 
-private class Tab(@StringRes val label: Int, @DrawableRes val icon: Int, val mode: Mode?)
+private class Tab(val destination: Destination, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    val mode: Mode? get() = destination.mode
+}
 
 /** Tags of the parts that come and go with the size of the window; for the tests. */
 internal object MainScreenTags {
@@ -74,14 +93,18 @@ internal object MainScreenTags {
 /** Something the app needs but is missing, like a permission, with the way to get it. */
 class PermissionHint(@StringRes val text: Int, @StringRes val actionLabel: Int, val action: () -> Unit)
 
-/** The tabs that choose what the cluster shows. The two settings tabs leave the mode as it is. */
+/** The tabs in the order of [Destination]. A page that chooses what the cluster shows carries its mode; the settings pages and the console leave it as it is. */
 private val tabs = listOf(
-    Tab(R.string.tab_off, R.drawable.ic_baseline_power_settings_new_24, Mode.OFF),
-    Tab(R.string.tab_mp3, R.drawable.ic_baseline_music_note_24, Mode.CD_MP3),
-    Tab(R.string.tab_radio, R.drawable.ic_baseline_radio_24, Mode.RADIO),
-    Tab(R.string.tab_navigation, R.drawable.ic_baseline_navigation_24, null),
-    Tab(R.string.tab_volumes, R.drawable.ic_volume_up_black_24dp, null),
-    Tab(R.string.tab_aux, R.drawable.ic_input_black_24dp, Mode.AUX),
+    Tab(Destination.OFF, R.string.tab_off, R.drawable.ic_baseline_power_settings_new_24),
+    Tab(Destination.MP3, R.string.tab_mp3, R.drawable.ic_baseline_music_note_24),
+    Tab(Destination.RADIO, R.string.tab_radio, R.drawable.ic_baseline_radio_24),
+    Tab(Destination.NAVIGATION, R.string.tab_navigation, R.drawable.ic_baseline_navigation_24),
+    Tab(Destination.VOLUMES, R.string.tab_volumes, R.drawable.ic_volume_up_black_24dp),
+    Tab(Destination.AUX, R.string.tab_aux, R.drawable.ic_input_black_24dp),
+    Tab(Destination.USB, R.string.tab_usb, R.drawable.ic_baseline_usb_24),
+    Tab(Destination.PHONE, R.string.tab_phone, R.drawable.ic_baseline_phone_24),
+    Tab(Destination.HEAD_UNIT, R.string.tab_head_unit, R.drawable.ic_baseline_head_unit_24),
+    Tab(Destination.CONSOLE, R.string.tab_console, R.drawable.ic_baseline_receipt_long_24),
 )
 
 /** The rail of the destinations: wide enough for the longest label, NAVIGATION, in one line. */
@@ -97,17 +120,60 @@ fun MainScreen(
     store: EmulatorStore,
     statusText: String,
     isConnected: Boolean,
+    player: EmulatedPlayer,
+    mp3Mode: Mp3Mode,
+    link: ClusterLink,
     hints: List<PermissionHint> = emptyList(),
     onOpenConnection: () -> Unit,
+    onMp3Mode: (Mp3Mode) -> Unit = {},
+    onHeadUnit: (HeadUnitProfile) -> Unit = {},
+    volumeStreams: StateFlow<Map<VolumeChannel, DeviceStream?>> = MutableStateFlow(emptyMap()),
+    streamSteps: StateFlow<Map<DeviceStream, IntRange>> = MutableStateFlow(emptyMap()),
+    onStream: (VolumeChannel, DeviceStream?) -> Unit = { _, _ -> },
+    navigator: Flow<NavigatorRequest> = flowOf(),
     windowSizeClass: WindowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass,
 ) {
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val scope = rememberCoroutineScope()
+    val snackbar = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    // OK in the menu «Навигация» of the cluster: the navigator is opened with what was chosen, or the
+    // guidance is cancelled; either way the user is told here
+    LaunchedEffect(navigator) {
+        navigator.collect { request ->
+            val target = (request as? NavigatorRequest.Route)?.target.orEmpty().trim()
+            val text = when (request) {
+                NavigatorRequest.Cancel -> context.getString(R.string.notice_navigation_cancelled)
+                is NavigatorRequest.Route -> {
+                    val name = target.ifEmpty { context.getString(R.string.notice_navigator_home) }
+                    if (NavigatorLauncher.open(context, target)) {
+                        context.getString(R.string.notice_navigator_opened, name)
+                    } else {
+                        context.getString(R.string.notice_navigator_missing, name)
+                    }
+                }
+            }
+            snackbar.showSnackbar(text)
+        }
+    }
 
     // Selecting a destination, by a tap or by a swipe, is what switches the mode of the cluster
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
             tabs[page].mode?.let(store::setMode)
+            // The page of the navigation starts the guidance, as it did in the original app: with the guidance
+            // off the page would show nothing on the cluster until the switch is found
+            if (tabs[page].destination == Destination.NAVIGATION && !store.state.value.navigation.started) {
+                store.updateNavigation { it.copy(started = true) }
+            }
+        }
+    }
+
+    // A page the cluster opened with its own keys is opened here too; selecting it switches the mode as a tap does
+    LaunchedEffect(pagerState, link) {
+        link.tab.collect { destination ->
+            tabs.indexOfFirst { it.destination == destination }.takeIf { it >= 0 }?.let { pagerState.scrollToPage(it) }
         }
     }
 
@@ -125,6 +191,7 @@ fun MainScreen(
     val select: (Int) -> Unit = { index -> scope.launch { pagerState.animateScrollToPage(index) } }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             if (typing) {
                 Spacer(Modifier.statusBarsPadding())
@@ -158,7 +225,7 @@ fun MainScreen(
             if (rail) {
                 // The insets have been taken as padding above
                 NavigationRail(Modifier.width(RAIL_WIDTH).testTag(MainScreenTags.RAIL), windowInsets = WindowInsets(0)) {
-                    // The six destinations do not fit the height of a short window
+                    // The destinations do not fit the height of a short window
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         tabs.forEachIndexed { index, tab ->
                             NavigationRailItem(
@@ -208,17 +275,40 @@ fun MainScreen(
                         val content = Modifier.widthIn(max = CONTENT_MAX_WIDTH)
                         when (page) {
                             0 -> StatusScreen(R.string.mode_off, content)
-                            1 -> Mp3Screen(state.mp3, store, content)
+                            1 -> Mp3Screen(state.mp3, store, player, link, mp3Mode, onMp3Mode, onHeadUnitChange(store, onHeadUnit), content)
                             2 -> RadioScreen(state, store, content)
                             3 -> NavigationScreen(state.navigation, store, content)
-                            4 -> VolumesScreen(state.volumes, store, content)
-                            else -> StatusScreen(R.string.mode_aux, content)
+                            4 -> VolumesScreen(
+                                state.volumes,
+                                volumeStreams.collectAsStateWithLifecycle().value,
+                                streamSteps.collectAsStateWithLifecycle().value,
+                                store,
+                                onStream,
+                                content,
+                            )
+                            5 -> StatusScreen(R.string.mode_aux, content)
+                            6 -> UsbScreen(state.usb, store, content)
+                            7 -> PhoneScreen(state.phone, store, content)
+                            8 -> HeadUnitScreen(
+                                state.headUnit,
+                                state.menuOnCluster,
+                                onHeadUnitChange(store, onHeadUnit),
+                                store::setMenuOnCluster,
+                                content,
+                            )
+                            else -> ClusterLogScreen(link, content)
                         }
                     }
                 }
             }
         }
     }
+}
+
+/** The profile goes to the cluster at once and is kept for the next start of the app. */
+private fun onHeadUnitChange(store: EmulatorStore, keep: (HeadUnitProfile) -> Unit): (HeadUnitProfile) -> Unit = { profile ->
+    store.updateHeadUnit { profile }
+    keep(profile)
 }
 
 /** A line under the app bar that tells about a missing permission and offers to grant it. */

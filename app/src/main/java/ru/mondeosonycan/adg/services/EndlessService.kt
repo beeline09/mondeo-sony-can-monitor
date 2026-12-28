@@ -28,6 +28,7 @@ import ru.mondeosonycan.adg.MainActivity
 import ru.mondeosonycan.adg.R
 import ru.mondeosonycan.adg.container
 import ru.mondeosonycan.adg.transport.describe
+import ru.mondeosonycan.adg.source.PhoneDialer
 import ru.mondeosonycan.adg.utils.Actions
 
 /**
@@ -84,6 +85,26 @@ class EndlessService : Service() {
             engine.start(scope)
             headUnit.start(scope)
             nowPlaying.start(scope)
+            sessions.start(scope)
+            link.start()
+            deviceVolumes.start(scope)
+        }
+        // Everything the adapter sends goes into the exchange with the cluster: the frames it forwards
+        // and, through the log of the console, whatever else
+        scope.launch {
+            container.connection.incoming.collect { container.link.onLine(it) }
+        }
+        // OK on a line of the book or of a list of calls, and «Перезвонить», dial on the phone
+        scope.launch {
+            container.link.dials.collect { number ->
+                PhoneDialer.dial(this@EndlessService, number, container.state.state.value.phone.directDial)
+            }
+        }
+        // The lists of calls come from the call log of the phone as long as the tab «Телефон» asks for it
+        scope.launch {
+            container.state.state.map { it.phone.callLog }.distinctUntilChanged().collect { on ->
+                if (on) container.callLog.read()
+            }
         }
         scope.launch {
             container.connection.state
@@ -122,6 +143,11 @@ class EndlessService : Service() {
      * Makes the service foreground, or replaces its notification when called again,
      * so that it shows the state of the link.
      *
+     * The notification is quiet: it only hangs in the shade, folded, without a sound, a peek or a
+     * vibration, however often the state of the link changes. The importance of a channel is fixed
+     * once the channel exists and only the user can change it afterwards, so the quiet one is a new
+     * channel and the loud one of the earlier versions is deleted.
+     *
      * `specialUse` has no runtime prerequisites, see the manifest for why it was chosen.
      * The type constant is inlined at compile time and is only passed where it exists.
      */
@@ -129,12 +155,15 @@ class EndlessService : Service() {
     private fun showNotification(message: String) {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_HIGH).apply {
+            NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_LOW).apply {
+                setSound(null, null)
                 enableVibration(false)
                 enableLights(false)
+                setShowBadge(false)
                 description = getString(R.string.notification_channel_description)
             }
         )
+        manager.getNotificationChannel(LEGACY_CHANNEL_ID)?.let { manager.deleteNotificationChannel(LEGACY_CHANNEL_ID) }
         val openApp = PendingIntent.getActivity(
             this,
             0,
@@ -146,7 +175,10 @@ class EndlessService : Service() {
             .setContentTitle(getString(R.string.notification_title))
             .setContentText(message)
             .setAutoCancel(false)
-            .setSound(null)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setContentIntent(openApp)
             .build()
         ServiceCompat.startForeground(
@@ -161,8 +193,11 @@ class EndlessService : Service() {
 
         private const val TAG = "EndlessService"
 
-        /** Kept from the original app, so an update finds its channel and notification in place. */
-        private const val CHANNEL_ID = "CONVERSE PLUS SUPPORT SERVICE CHANNEL"
+        /** The notification of the service: quiet, see [showNotification]. */
+        private const val CHANNEL_ID = "CONVERSE PLUS SERVICE QUIET CHANNEL"
+
+        /** The channel of the earlier versions: it was loud, and its importance cannot be lowered from the app. */
+        private const val LEGACY_CHANNEL_ID = "CONVERSE PLUS SUPPORT SERVICE CHANNEL"
         private const val NOTIFICATION_ID = 1426
 
         /** Whether a started instance is alive right now. */

@@ -12,14 +12,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -28,10 +32,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ru.mondeosonycan.adg.R
@@ -42,7 +51,7 @@ import ru.mondeosonycan.adg.transport.UsbSerialDevices
 /** The lists of devices stop growing at this width; in a wider window they sit in the middle. */
 private val CONTENT_MAX_WIDTH = 720.dp
 
-/** Choosing how to reach the cluster adapter: a USB serial port or a paired Bluetooth device. */
+/** Choosing how to reach the cluster adapter: a USB serial port, a paired Bluetooth device, or the demo stand over TCP. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConnectionScreen(
@@ -52,6 +61,7 @@ fun ConnectionScreen(
     bluetoothPermissionGranted: Boolean,
     pairedDevices: List<BluetoothDevice>,
     onSelectType: (ConnectionType) -> Unit,
+    onSelectStand: (host: String, port: Int) -> Unit,
     onPickUsbPort: (UsbSerialDevices.SerialPort) -> Unit,
     onPickBluetoothDevice: (BluetoothDevice) -> Unit,
     onRequestBluetoothPermission: () -> Unit,
@@ -90,24 +100,31 @@ fun ConnectionScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(statusText, style = MaterialTheme.typography.bodyMedium)
+                val types = ConnectionType.entries.filter { it != ConnectionType.NOT_SELECTED }
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    ConnectionType.entries.filter { it != ConnectionType.NOT_SELECTED }.forEachIndexed { index, type ->
+                    types.forEachIndexed { index, type ->
                         SegmentedButton(
                             selected = settings.type == type,
                             onClick = { onSelectType(type) },
-                            shape = SegmentedButtonDefaults.itemShape(index, 2),
+                            shape = SegmentedButtonDefaults.itemShape(index, types.size),
                         ) {
                             Text(
-                                stringResource(if (type == ConnectionType.USB) R.string.connection_type_usb else R.string.connection_type_bluetooth),
+                                stringResource(
+                                    when (type) {
+                                        ConnectionType.USB -> R.string.connection_type_usb
+                                        ConnectionType.BLUETOOTH -> R.string.connection_type_bluetooth
+                                        else -> R.string.connection_type_stand
+                                    }
+                                ),
                                 maxLines = 1,
                             )
                         }
                     }
                 }
-                if (settings.type == ConnectionType.BLUETOOTH) {
-                    BluetoothDevices(pairedDevices, bluetoothPermissionGranted, settings.bluetoothAddress, onPickBluetoothDevice, onRequestBluetoothPermission)
-                } else {
-                    UsbPorts(usbPorts, settings, onPickUsbPort)
+                when (settings.type) {
+                    ConnectionType.BLUETOOTH -> BluetoothDevices(pairedDevices, bluetoothPermissionGranted, settings.bluetoothAddress, onPickBluetoothDevice, onRequestBluetoothPermission)
+                    ConnectionType.DEMO_STAND -> StandAddress(settings, onSelectStand)
+                    else -> UsbPorts(usbPorts, settings, onPickUsbPort)
                 }
             }
         }
@@ -173,6 +190,38 @@ private fun BluetoothDevices(
                 selected = selectedAddress.equals(device.address, ignoreCase = true),
                 onClick = { onPick(device) },
             )
+        }
+    }
+}
+
+/** The address of the demo stand: the emulator of the cluster with the firmware of the adapter, on a computer. */
+@Composable
+private fun StandAddress(settings: ConnectionSettings, onConnect: (host: String, port: Int) -> Unit) {
+    SectionTitle(R.string.connection_stand_section)
+    Text(stringResource(R.string.connection_stand_hint), style = MaterialTheme.typography.bodyMedium)
+    // 10.0.2.2 — как эмулятор Android видит компьютер, на котором работает стенд; на телефоне вводят адрес компьютера в сети
+    var host by rememberSaveable(settings.standHost) { mutableStateOf(settings.standHost.ifBlank { "10.0.2.2" }) }
+    var port by rememberSaveable(settings.standPort) { mutableStateOf(settings.standPort.toString()) }
+    val chosenPort = port.toIntOrNull()?.takeIf { it in 1..65535 }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
+        OutlinedTextField(
+            value = host,
+            onValueChange = { host = it },
+            label = { Text(stringResource(R.string.connection_stand_host)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+            modifier = Modifier.weight(1f),
+        )
+        OutlinedTextField(
+            value = port,
+            onValueChange = { port = it.filter(Char::isDigit).take(5) },
+            label = { Text(stringResource(R.string.connection_stand_port)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.width(128.dp),
+        )
+        Button(onClick = { chosenPort?.let { onConnect(host, it) } }, enabled = host.isNotBlank() && chosenPort != null) {
+            Text(stringResource(R.string.connection_stand_connect))
         }
     }
 }

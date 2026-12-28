@@ -1,0 +1,304 @@
+set	condition	T	desc	B	file
+3	set==3 item with code 00..0B, F6..FF (d=0)	T0	300540E8	B357	B357_300540E8_58x80.png
+3	set==3 item with code 0C..35 (d=1)	T1	300543B8	B358	B358_300543B8_58x80.png
+3	set==3 item with code 36..4B (d=2)	T2	300545F8	B359	B359_300545F8_58x80.png
+3	set==3 item with code 4C..75 (d=3)	T3	30054884	B360	B360_30054884_58x80.png
+3	set==3 item with code 76..8B (d=4)	T4	30053224	B361	B361_30053224_58x80.png
+3	set==3 item with code 8C..B5 (d=5)	T5	30054B0C	B362	B362_30054B0C_58x80.png
+3	set==3 item with code B6..CB (d=6)	T6	30054D4C	B363	B363_30054D4C_58x80.png
+3	set==3 item with code CC..F5 (d=7)	T7	30055018	B364	B364_30055018_58x80.png
+4	always	-	30053C6C	B711	B711_30053C6C_58x80.png
+5	always	-	30053E5C	B712	B712_30053E5C_58x80.png
+6, 0x12	code == 0x00	T0	300540E8	B357	B357_300540E8_58x80.png
+6, 0x12	code == 0x80	T4	30053224	B361	B361_30053224_58x80.png
+6, 0x12	code < 0x80 (01..7F)	-	3005515C	B713	B713_3005515C_58x80.png
+6, 0x12	code > 0x80 (81..FF)	-	300552A0	B714	B714_300552A0_58x80.png
+7, 8	code == 0x00	T0	300540E8	B357	B357_300540E8_58x80.png
+7, 8	code == 0x80	T4	30053224	B361	B361_30053224_58x80.png
+7, 8	code < 0x80 (01..7F)	-	3006CDAC	B715	B715_3006CDAC_58x80.png
+7, 8	code < 0x80 (01..7F)	-	3005515C	B713	B713_3005515C_58x80.png
+7, 8	code > 0x80 (81..FF)	-	3006CE1C	B716	B716_3006CE1C_58x80.png
+7, 8	code > 0x80 (81..FF)	-	300552A0	B714	B714_300552A0_58x80.png
+9	code == 0x00	-	3006CEC4	B717	B717_3006CEC4_58x80.png
+9	code == 0x00	T0	300540E8	B357	B357_300540E8_58x80.png
+9	code == 0x80	T4	30053224	B361	B361_30053224_58x80.png
+9	code < 0x80, list has no {code 0, set 1} item	T34	3006CF94	B378	B378_3006CF94_58x80.png
+9	code < 0x80, list has no {code 0, set 1} item	T32	300543B8	B358	B358_300543B8_58x80.png
+9	code < 0x80, list has a {code 0, set 1} item	T36	3006D0E0	B380	B380_3006D0E0_58x80.png
+9	code < 0x80, list has a {code 0, set 1} item	T32	300543B8	B358	B358_300543B8_58x80.png
+9	code > 0x80, no {0,1} item	T35	3006CF2C	B379	B379_3006CF2C_58x80.png
+9	code > 0x80, no {0,1} item	T33	30055018	B364	B364_30055018_58x80.png
+9	code > 0x80, {0,1} item present	T37	3006D03C	B381	B381_3006D03C_58x80.png
+9	code > 0x80, {0,1} item present	T33	30055018	B364	B364_30055018_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T42	3006D14C	B384	B384_3006D14C_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T44	300531DC	B374	B374_300531DC_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T46	3006D310	B386	B386_3006D310_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T48	3006D4D8	B388	B388_3006D4D8_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[50 + 2n + bit7]	T50	3006D1C0	B390	B390_3006D1C0_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[50 + 2n + bit7]	T52	300531DC	B374	B374_300531DC_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[50 + 2n + bit7]	T54	3006D384	B392	B392_3006D384_58x80.png
+0xA	bit7(code)=0, r5=0: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[50 + 2n + bit7]	T56	3006D54C	B394	B394_3006D54C_58x80.png
+0xA	bit7(code)=0, r5=0: the (r5+1)-th list item with set 0xA  -> T[38 + bit7]	T38	300543B8	B358	B358_300543B8_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T43	3006D22C	B385	B385_3006D22C_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T45	300531DC	B374	B374_300531DC_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T47	3006D3F4	B387	B387_3006D3F4_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code 0 after n items with set 0xA  -> T[42 + 2n + bit7]	T49	3006D5BC	B389	B389_3006D5BC_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[50 + 2n + bit7]	T51	3006D2A0	B391	B391_3006D2A0_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[50 + 2n + bit7]	T53	300531DC	B374	B374_300531DC_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[50 + 2n + bit7]	T55	3006D468	B393	B393_3006D468_58x80.png
+0xA	bit7(code)=1, r5=0: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[50 + 2n + bit7]	T57	3006D630	B395	B395_3006D630_58x80.png
+0xA	bit7(code)=1, r5=0: the (r5+1)-th list item with set 0xA  -> T[38 + bit7]	T39	30055018	B364	B364_30055018_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T46	3006D310	B386	B386_3006D310_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T48	3006D4D8	B388	B388_3006D4D8_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T50	3006D1C0	B390	B390_3006D1C0_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T52	300531DC	B374	B374_300531DC_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[54 + 2n + bit7]	T54	3006D384	B392	B392_3006D384_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[54 + 2n + bit7]	T56	3006D54C	B394	B394_3006D54C_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[54 + 2n + bit7]	T58	30055730	B396	B396_30055730_58x80.png
+0xA	bit7(code)=0, r5=1: list item with set 1 and code>>7 == 0 after n items with set 0xA  -> T[54 + 2n + bit7]	T60	30055928	B397	B397_30055928_58x80.png
+0xA	bit7(code)=0, r5=1: the (r5+1)-th list item with set 0xA  -> T[40 + bit7]	T40	30055400	B382	B382_30055400_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T47	3006D3F4	B387	B387_3006D3F4_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T49	3006D5BC	B389	B389_3006D5BC_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T51	3006D2A0	B391	B391_3006D2A0_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code 0 after n items with set 0xA  -> T[46 + 2n + bit7]	T53	300531DC	B374	B374_300531DC_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[54 + 2n + bit7]	T55	3006D468	B393	B393_3006D468_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[54 + 2n + bit7]	T57	3006D630	B395	B395_3006D630_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[54 + 2n + bit7]	T59	30053224	B361	B361_30053224_58x80.png
+0xA	bit7(code)=1, r5=1: list item with set 1 and code>>7 == 1 after n items with set 0xA  -> T[54 + 2n + bit7]	T61	30055B2C	B398	B398_30055B2C_58x80.png
+0xA	bit7(code)=1, r5=1: the (r5+1)-th list item with set 0xA  -> T[40 + bit7]	T41	30055560	B383	B383_30055560_58x80.png
+0xB, 0x11	always	T0	300540E8	B357	B357_300540E8_58x80.png
+C	first list item with set == C: r(code) = 0, code C0..CB	T58	30055730	B396	B396_30055730_58x80.png
+C	first list item with set == C: r(code) = 1, code 00..0B, CC..DA	T59	30053224	B361	B361_30053224_58x80.png
+C	first list item with set == C: r(code) = 2, code 0C..1A, 40..4B, DB..E5	T60	30055928	B397	B397_30055928_58x80.png
+C	first list item with set == C: r(code) = 3, code 1B..25, 4C..5A, 80..8B, E6..F5	T61	30055B2C	B398	B398_30055B2C_58x80.png
+C	first list item with set == C: r(code) = 4, code 26..35, 5B..65, 8C..9A, F6..FF	T62	30055D3C	B399	B399_30055D3C_58x80.png
+C	first list item with set == C: r(code) = 5, code 36..3F, 66..75, 9B..A5	T63	30053224	B361	B361_30053224_58x80.png
+C	first list item with set == C: r(code) = 6, code 76..7F, A6..B5	T64	30055F30	B400	B400_30055F30_58x80.png
+C	first list item with set == C: r(code) = 7, code B6..BF	T65	30056120	B401	B401_30056120_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T91	3006D6F8	B421	B421_3006D6F8_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T92	3006D760	B422	B422_3006D760_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T93	3006D7C8	B423	B423_3006D7C8_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T94	3006D82C	B424	B424_3006D82C_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T95	3006D894	B425	B425_3006D894_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T96	3006D8FC	B426	B426_3006D8FC_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T97	3006D968	B427	B427_3006D968_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T106	3006C48C	B435	B435_3006C48C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T107	3006C50C	B436	B436_3006C50C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T108	3006C58C	B437	B437_3006C58C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T109	3006C614	B438	B438_3006C614_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T110	3006C694	B439	B439_3006C694_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T111	3006C720	B440	B440_3006C720_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T112	3006C79C	B441	B441_3006C79C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T113	3006C830	B442	B442_3006C830_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T114	3006C8BC	B443	B443_3006C8BC_58x80.png
+D	first list item with set == D: r(code) = 0, code C0..CB	T74	30056F74	B408	B408_30056F74_58x80.png
+D	first list item with set == D: r(code) = 1, code 00..0B, CC..DA	T75	30057164	B409	B409_30057164_58x80.png
+D	first list item with set == D: r(code) = 2, code 0C..1A, 40..4B, DB..E5	T76	3005735C	B410	B410_3005735C_58x80.png
+D	first list item with set == D: r(code) = 3, code 1B..25, 4C..5A, 80..8B, E6..F5	T77	30053224	B361	B361_30053224_58x80.png
+D	first list item with set == D: r(code) = 4, code 26..35, 5B..65, 8C..9A, F6..FF	T78	3005756C	B411	B411_3005756C_58x80.png
+D	first list item with set == D: r(code) = 5, code 36..3F, 66..75, 9B..A5	T79	30057770	B412	B412_30057770_58x80.png
+D	first list item with set == D: r(code) = 6, code 76..7F, A6..B5	T80	30057964	B413	B413_30057964_58x80.png
+D	first list item with set == D: r(code) = 7, code B6..BF	T81	30053224	B361	B361_30053224_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T91	3006D6F8	B421	B421_3006D6F8_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T92	3006D760	B422	B422_3006D760_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T93	3006D7C8	B423	B423_3006D7C8_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T94	3006D82C	B424	B424_3006D82C_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T95	3006D894	B425	B425_3006D894_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T96	3006D8FC	B426	B426_3006D8FC_58x80.png
+C..D	list item with set 1 (code c): T[90 + r(c)]	T97	3006D968	B427	B427_3006D968_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T106	3006C48C	B435	B435_3006C48C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T107	3006C50C	B436	B436_3006C50C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T108	3006C58C	B437	B437_3006C58C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T109	3006C614	B438	B438_3006C614_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T110	3006C694	B439	B439_3006C694_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T111	3006C720	B440	B440_3006C720_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T112	3006C79C	B441	B441_3006C79C_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T113	3006C830	B442	B442_3006C830_58x80.png
+C..D	list item with set 0x30 and code 1..9: exit number digit	T114	3006C8BC	B443	B443_3006C8BC_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T115	3005877C	B444	B444_3005877C_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T116	30058954	B445	B445_30058954_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T117	30058ACC	B446	B446_30058ACC_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T118	30058C84	B447	B447_30058C84_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T119	30058E3C	B448	B448_30058E3C_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T120	30058FFC	B449	B449_30058FFC_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T121	3005919C	B450	B450_3005919C_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T122	30059364	B451	B451_30059364_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T123	30059534	B452	B452_30059534_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T124	30059708	B453	B453_30059708_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T125	30059880	B454	B454_30059880_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T126	30059A24	B455	B455_30059A24_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T127	30059BC8	B456	B456_30059BC8_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T128	30059D7C	B457	B457_30059D7C_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T129	30059F0C	B458	B458_30059F0C_58x80.png
+E	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[115 + u], u = round(code/16)	T130	3005A0E0	B459	B459_3005A0E0_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T147	3005C070	B476	B476_3005C070_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T148	3005C298	B477	B477_3005C298_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T149	3005C460	B478	B478_3005C460_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T150	3005C668	B479	B479_3005C668_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T151	3005C86C	B480	B480_3005C86C_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T152	3005CA64	B481	B481_3005CA64_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T153	3005CC3C	B482	B482_3005CC3C_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T154	3005CE78	B483	B483_3005CE78_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T155	3005D08C	B484	B484_3005D08C_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T156	3005D2B0	B485	B485_3005D2B0_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T157	3005D474	B486	B486_3005D474_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T158	3005D668	B487	B487_3005D668_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T159	3005D85C	B488	B488_3005D85C_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T160	3005DA60	B489	B489_3005DA60_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T161	3005DC44	B490	B490_3005DC44_58x80.png
+E	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[147 + u], u = round(code/16)	T162	3005DE68	B491	B491_3005DE68_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T179	300600B8	B508	B508_300600B8_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T180	300602E0	B509	B509_300602E0_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T181	300604A8	B510	B510_300604A8_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T182	300606B0	B511	B511_300606B0_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T183	300608B8	B512	B512_300608B8_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T184	30060ACC	B513	B513_30060ACC_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T185	30060CC4	B514	B514_30060CC4_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T186	30060EE0	B515	B515_30060EE0_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T187	30061118	B516	B516_30061118_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T188	3006132C	B517	B517_3006132C_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T189	300614E8	B518	B518_300614E8_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T190	300616D8	B519	B519_300616D8_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T191	300618CC	B520	B520_300618CC_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T192	30061ACC	B521	B521_30061ACC_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T193	30061CAC	B522	B522_30061CAC_58x80.png
+E	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[179 + u], u = round(code/16)	T194	30061ED0	B523	B523_30061ED0_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T211	30064114	B540	B540_30064114_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T212	30064338	B541	B541_30064338_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T213	30064500	B542	B542_30064500_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T214	30064704	B543	B543_30064704_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T215	30064908	B544	B544_30064908_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T216	30064B18	B545	B545_30064B18_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T217	30064D08	B546	B546_30064D08_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T218	30064F44	B547	B547_30064F44_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T219	30065160	B548	B548_30065160_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T220	30065380	B549	B549_30065380_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T221	3006553C	B550	B550_3006553C_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T222	3006572C	B551	B551_3006572C_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T223	3006591C	B552	B552_3006591C_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T224	30065B1C	B553	B553_30065B1C_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T225	30065CFC	B554	B554_30065CFC_58x80.png
+E	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[211 + u], u = round(code/16)	T226	30065F1C	B555	B555_30065F1C_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T243	30068104	B572	B572_30068104_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T244	300682F4	B573	B573_300682F4_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T245	30068484	B574	B574_30068484_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T246	30068654	B575	B575_30068654_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T247	30068824	B576	B576_30068824_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T248	30068A00	B577	B577_30068A00_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T249	30068BC0	B578	B578_30068BC0_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T250	30068DC4	B579	B579_30068DC4_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T251	30068FCC	B580	B580_30068FCC_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T252	300691BC	B581	B581_300691BC_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T253	300693A0	B582	B582_300693A0_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T254	30069550	B583	B583_30069550_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T255	3006970C	B584	B584_3006970C_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T256	300698D8	B585	B585_300698D8_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T257	30069A84	B586	B586_30069A84_58x80.png
+E	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == E: T[243 + u], u = round(code/16)	T258	30069C6C	B587	B587_30069C6C_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T131	3005A2D0	B460	B460_3005A2D0_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T132	3005A4BC	B461	B461_3005A4BC_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T133	3005A668	B462	B462_3005A668_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T134	3005A834	B463	B463_3005A834_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T135	3005A9F8	B464	B464_3005A9F8_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T136	3005ABAC	B465	B465_3005ABAC_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T137	3005AD90	B466	B466_3005AD90_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T138	3005AF7C	B467	B467_3005AF7C_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T139	3005B184	B468	B468_3005B184_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T140	3005B388	B469	B469_3005B388_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T141	3005B54C	B470	B470_3005B54C_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T142	3005B728	B471	B471_3005B728_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T143	3005B8F4	B472	B472_3005B8F4_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T144	3005BAC0	B473	B473_3005BAC0_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T145	3005BC54	B474	B474_3005BC54_58x80.png
+F	lane 6 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[131 + u], u = round(code/16)	T146	3005BE48	B475	B475_3005BE48_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T163	3005E08C	B492	B492_3005E08C_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T164	3005E2AC	B493	B493_3005E2AC_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T165	3005E490	B494	B494_3005E490_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T166	3005E690	B495	B495_3005E690_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T167	3005E888	B496	B496_3005E888_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T168	3005EA80	B497	B497_3005EA80_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T169	3005EC3C	B498	B498_3005EC3C_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T170	3005EE58	B499	B499_3005EE58_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T171	3005F070	B500	B500_3005F070_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T172	3005F2AC	B501	B501_3005F2AC_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T173	3005F49C	B502	B502_3005F49C_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T174	3005F6AC	B503	B503_3005F6AC_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T175	3005F8AC	B504	B504_3005F8AC_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T176	3005FAA8	B505	B505_3005FAA8_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T177	3005FC70	B506	B506_3005FC70_58x80.png
+F	lane 7 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[163 + u], u = round(code/16)	T178	3005FE94	B507	B507_3005FE94_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T195	300620F4	B524	B524_300620F4_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T196	30062318	B525	B525_30062318_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T197	300624F8	B526	B526_300624F8_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T198	300626F8	B527	B527_300626F8_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T199	300628F0	B528	B528_300628F0_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T200	30062AE8	B529	B529_30062AE8_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T201	30062CA4	B530	B530_30062CA4_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T202	30062EBC	B531	B531_30062EBC_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T203	300630DC	B532	B532_300630DC_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T204	300632F4	B533	B533_300632F4_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T205	300634EC	B534	B534_300634EC_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T206	30063700	B535	B535_30063700_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T207	30063900	B536	B536_30063900_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T208	30063B00	B537	B537_30063B00_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T209	30063CC8	B538	B538_30063CC8_58x80.png
+F	lane 8 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[195 + u], u = round(code/16)	T210	30063EF0	B539	B539_30063EF0_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T227	30066144	B556	B556_30066144_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T228	30066368	B557	B557_30066368_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T229	3006654C	B558	B558_3006654C_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T230	30066750	B559	B559_30066750_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T231	3006694C	B560	B560_3006694C_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T232	30066B48	B561	B561_30066B48_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T233	30066D0C	B562	B562_30066D0C_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T234	30066F30	B563	B563_30066F30_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T235	30067148	B564	B564_30067148_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T236	30067354	B565	B565_30067354_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T237	3006752C	B566	B566_3006752C_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T238	30067724	B567	B567_30067724_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T239	30067924	B568	B568_30067924_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T240	30067B24	B569	B569_30067B24_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T241	30067CEC	B570	B570_30067CEC_58x80.png
+F	lane 9 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[227 + u], u = round(code/16)	T242	30067F14	B571	B571_30067F14_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T259	30069E40	B588	B588_30069E40_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T260	3006A014	B589	B589_3006A014_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T261	3006A1A4	B590	B590_3006A1A4_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T262	3006A354	B591	B591_3006A354_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T263	3006A4FC	B592	B592_3006A4FC_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T264	3006A6A4	B593	B593_3006A6A4_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T265	3006A81C	B594	B594_3006A81C_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T266	3006A9F0	B595	B595_3006A9F0_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T267	3006ABC0	B596	B596_3006ABC0_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T268	3006AD88	B597	B597_3006AD88_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T269	3006AF28	B598	B598_3006AF28_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T270	3006B0E8	B599	B599_3006B0E8_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T271	3006B298	B600	B600_3006B298_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T272	3006B448	B601	B601_3006B448_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T273	3006B5C0	B602	B602_3006B5C0_58x80.png
+F	lane 10 (from the first set-1 item with 6 <= code <= 10); list item with set == F: T[259 + u], u = round(code/16)	T274	3006B798	B603	B603_3006B798_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T275	3006DCA0	B604	B604_3006DCA0_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T276	3006DD04	B605	B605_3006DD04_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T277	3006DD6C	B606	B606_3006DD6C_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T278	3006DDC8	B607	B607_3006DDC8_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T279	3006DE28	B608	B608_3006DE28_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T280	3006DE88	B609	B609_3006DE88_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T281	3006DEF0	B610	B610_3006DEF0_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T282	3006DF54	B611	B611_3006DF54_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T283	3006DFB8	B612	B612_3006DFB8_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T284	3006E01C	B613	B613_3006E01C_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T285	3006E084	B614	B614_3006E084_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T286	3006E0E0	B615	B615_3006E0E0_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T287	3006E13C	B616	B616_3006E13C_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T288	3006E198	B617	B617_3006E198_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T289	3006E200	B618	B618_3006E200_58x80.png
+0xE..0xF	list item with set 1 (code c): T[275 + u(c)]	T290	3006E264	B619	B619_3006E264_58x80.png
+0x10	always	-	30053A7C	B773	B773_30053A7C_58x80.png
+0x13	always	-	30053500	B771	B771_30053500_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 0, code C0..CB	T291	3006B86C	B620	B620_3006B86C_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 1, code 00..0B, CC..DA	T292	3006B900	B621	B621_3006B900_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 2, code 0C..1A, 40..4B, DB..E5	T293	3006B9D4	B622	B622_3006B9D4_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 3, code 1B..25, 4C..5A, 80..8B, E6..F5	T294	3006BA94	B623	B623_3006BA94_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 4, code 26..35, 5B..65, 8C..9A, F6..FF	T295	3006BB88	B624	B624_3006BB88_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 5, code 36..3F, 66..75, 9B..A5	T296	3006BC54	B625	B625_3006BC54_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 6, code 76..7F, A6..B5	T297	3006BD30	B626	B626_3006BD30_58x80.png
+0x20, 0x21, 0x22, 0x24	r(code) = 7, code B6..BF	T298	3006BDD8	B627	B627_3006BDD8_58x80.png
+0x23, 0x25	always	-	30053648	B772	B772_30053648_58x80.png

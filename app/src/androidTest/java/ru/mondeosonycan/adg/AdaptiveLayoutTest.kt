@@ -2,6 +2,8 @@ package ru.mondeosonycan.adg
 
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
@@ -14,10 +16,14 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.window.core.layout.WindowSizeClass
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import ru.mondeosonycan.adg.protocol.EmulatorStore
+import ru.mondeosonycan.adg.settings.Mp3Mode
+import ru.mondeosonycan.adg.source.ClusterLink
+import ru.mondeosonycan.adg.source.EmulatedPlayer
 import ru.mondeosonycan.adg.ui.MainScreen
 import ru.mondeosonycan.adg.ui.MainScreenTags
 import ru.mondeosonycan.adg.ui.theme.MondeoTheme
@@ -51,12 +57,18 @@ class AdaptiveLayoutTest {
         rule.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(width, height))) {
                 val state by store.state.collectAsState()
+                val scope = rememberCoroutineScope()
+                val emulationOn = remember { MutableStateFlow(false) }
+                val player = remember { EmulatedPlayer(store, emulationOn, scope) }
                 MondeoTheme {
                     MainScreen(
                         state = state,
                         store = store,
                         statusText = "Ожидание подключения устройства",
                         isConnected = false,
+                        player = player,
+                        mp3Mode = Mp3Mode.MONITORING,
+                        link = remember { ClusterLink(player, store, emulationOn, MutableStateFlow(false), {}, scope) },
                         onOpenConnection = {},
                         windowSizeClass = sizeClass,
                     )
@@ -68,7 +80,7 @@ class AdaptiveLayoutTest {
     /** Every destination can be reached; in a short window the last ones come by scrolling the rail. */
     private fun railDestinationsAreReachable() {
         rule.onNodeWithTag(MainScreenTags.TABS).assertDoesNotExist()
-        for (label in listOf("OFF", "MP3", "RADIO", "NAVIGATION", "VOLUMES", "AUX")) {
+        for (label in listOf("OFF", "MP3", "RADIO", "NAVIGATION", "VOLUMES", "AUX", "ЖУРНАЛ")) {
             rule.onNodeWithText(label).performScrollTo().assertIsDisplayed()
         }
     }

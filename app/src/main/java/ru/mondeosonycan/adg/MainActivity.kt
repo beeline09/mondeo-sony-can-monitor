@@ -144,9 +144,11 @@ class MainActivity : ComponentActivity() {
         val connection by container.connection.state.collectAsStateWithLifecycle()
         val settings by container.settings.connection.collectAsStateWithLifecycle()
         val revision by permissionRevision.collectAsStateWithLifecycle()
+        val isV2 by container.connection.isV2.collectAsStateWithLifecycle()
         val showSettings by showConnection
+        val mp3Mode by container.settings.mp3Mode.collectAsStateWithLifecycle()
         val context = LocalContext.current
-        val statusText = remember(connection) { connection.describe(context) }
+        val statusText = remember(connection, isV2) { connection.describe(context, isV2) }
 
         if (showSettings) {
             BackHandler { showConnection.value = false }
@@ -157,8 +159,17 @@ class MainActivity : ComponentActivity() {
                 store = container.state,
                 statusText = statusText,
                 isConnected = connection.isConnected,
+                player = container.player,
+                mp3Mode = mp3Mode,
+                link = container.link,
                 hints = remember(revision, settings.type) { missingPermissionHints() },
                 onOpenConnection = { showConnection.value = true },
+                onMp3Mode = container.settings::setMp3Mode,
+                onHeadUnit = container.settings::setHeadUnit,
+                navigator = container.link.navigator,
+                volumeStreams = container.settings.volumeStreams,
+                streamSteps = container.deviceVolumes.steps,
+                onStream = container.settings::setVolumeStream,
             )
         }
     }
@@ -181,6 +192,7 @@ class MainActivity : ComponentActivity() {
             bluetoothPermissionGranted = remember(revision) { container.bluetooth.hasConnectPermission() },
             pairedDevices = pairedDevices,
             onSelectType = container.settings::setConnectionType,
+            onSelectStand = container.settings::setStandAddress,
             onPickUsbPort = container.connection::connectToUsbPort,
             onPickBluetoothDevice = { device -> container.settings.selectBluetoothDevice(device.address) },
             onRequestBluetoothPermission = { permissionLauncher.launch(arrayOf(BluetoothTransport.CONNECT_PERMISSION)) },

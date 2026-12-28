@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <!-- Connecting to a paired device on Android 12 and newer -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- The demo stand: the firmware of the adapter runs on a computer and is reached over TCP -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -17,6 +19,10 @@
     <!-- Music collection, to locate the track announced by a player -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- The lists of calls «Пропущ. вызовы», «Вход. звон.» and «Исх. звон.» out of the call log of the phone; asked for on the tab «Телефон» -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <!-- OK on a line of the cluster dials at once; asked for on the tab «Телефон», the dialer opens without it -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
 
     <!-- Head unit services the app binds to. Required for package visibility on Android 11+ -->
     <queries>
@@ -28,6 +34,10 @@
         </intent>
         <intent>
             <action android:name="com.yandex.runtime.rpc.IServiceImpl" />
+        </intent>
+        <!-- The players watched over their media session, to name them by their label -->
+        <intent>
+            <action android:name="android.media.browse.MediaBrowserService" />
         </intent>
     </queries>
 

@@ -80,10 +80,10 @@ class EmulatorStoreTest {
         store.setDistanceToAction(1.234)
         assertEquals(1.234, navigation.distanceToAction, 0.0)
 
-        store.setFullDistance(70_000)
-        assertEquals(65535, navigation.fullDistance)
-        store.setFullDistance(-5)
-        assertEquals(0, navigation.fullDistance)
+        store.setFullDistance(70_000.0)
+        assertEquals(6553.5, navigation.fullDistance, 0.0)
+        store.setFullDistance(-5.0)
+        assertEquals(0.0, navigation.fullDistance, 0.0)
 
         store.setRouteProgress(150)
         assertEquals(100, navigation.routeProgress)

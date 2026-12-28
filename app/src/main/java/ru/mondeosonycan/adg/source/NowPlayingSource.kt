@@ -16,13 +16,15 @@ import java.io.File
 
 /**
  * Listens to the state broadcasts of music players and shows the track on the cluster.
- * Only while the head unit itself doesn't play anything, see [HeadUnitConnector].
+ * Only while the head unit itself doesn't play anything, see [HeadUnitConnector], and while
+ * the emulation is off: then the cluster shows the emulated library.
  */
 class NowPlayingSource(
     private val context: Context,
     private val store: EmulatorStore,
     private val systemMode: StateFlow<Int>,
     private val trackLocator: TrackLocator,
+    private val emulationOn: StateFlow<Boolean>,
 ) {
 
     private var receiver: BroadcastReceiver? = null
@@ -49,7 +51,7 @@ class NowPlayingSource(
 
     private fun handle(intent: Intent) {
         // While the head unit itself plays something, what it reports wins
-        if (systemMode.value != HeadUnitMode.UNKNOWN) return
+        if (systemMode.value != HeadUnitMode.UNKNOWN || emulationOn.value) return
         val extras = intent.extras
         when (intent.action) {
             ACTION_META_CHANGED -> {

@@ -68,9 +68,19 @@ class FramesTest {
         assertEquals("NA7", Frames.navigationArrow(7))
         assertEquals("NA-1", Frames.navigationArrow(-1))
         assertEquals("NB1.234", Frames.navigationDistance(1.234))
-        assertEquals("ND12", Frames.navigationFullDistance(12))
+        assertEquals("ND12.5", Frames.navigationFullDistance(12.46))
         assertEquals("NM0", Frames.navigationMode(true))
         assertEquals("NM1", Frames.navigationMode(false))
+    }
+
+    @Test
+    fun `levels of the head unit`() {
+        assertEquals("VM0", Frames.volumeMain(0))
+        assertEquals("VN30", Frames.volumeNavigation(30))
+        assertEquals("VP7", Frames.volumeTelephone(7))
+        assertEquals("VV1", Frames.volumeVoice(1))
+        assertEquals("VT15", Frames.volumeTraffic(15))
+        assertEquals(listOf("VM2", "VN3", "VP4", "VV5", "VT6"), Frames.volumes(VolumesState(2, 3, 4, 6, 5)))
     }
 
     @Test

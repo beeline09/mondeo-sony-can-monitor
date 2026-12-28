@@ -46,6 +46,12 @@ class EmulatorEngineTest {
     /** The frames that start with a prefix, in the order they were sent. */
     private fun startingWith(prefix: String) = sent.map { it.second }.filter { it.startsWith(prefix) }
 
+    /** The frames without the five level frames: the levels are the only ones the original app did not send. */
+    private fun withoutVolumes() = sent.filterNot { it.second.startsWith("V") }
+
+    /** The level frames with their moments. */
+    private fun volumes() = sent.filter { it.second.startsWith("V") }
+
     @Test
     fun `nothing is sent while the link is down`() = runTest {
         linkUp.value = false
@@ -58,7 +64,7 @@ class EmulatorEngineTest {
     fun `off mode is switched off every half a second and is off every second`() = runTest {
         startEngine()
         until(1_000)
-        assertEquals(listOf(0L to "NE0", 0L to "M0", 500L to "NE0", 1_000L to "NE0", 1_000L to "M0"), sent)
+        assertEquals(listOf(0L to "NE0", 0L to "M0", 500L to "NE0", 1_000L to "NE0", 1_000L to "M0"), withoutVolumes())
     }
 
     @Test
@@ -83,14 +89,15 @@ class EmulatorEngineTest {
             updateMp3 { cd }
             setMode(Mode.CD_MP3)
         }
-        assertEquals(listOf("M2", "CN3", "CC12", "CTPМузыка"), sent.map { it.second }.take(4))
+        // The level frame of the link-up goes out first: the frames of the mode start from their own coroutines
+        assertEquals(listOf("VM0", "M2", "CN3", "CC12", "CTPМузыка"), sent.map { it.second }.take(5))
     }
 
     @Test
     fun `empty texts are sent as the bare prefixes`() = runTest {
         startEngine { setMode(Mode.CD_MP3) }
         until(500)
-        assertEquals(listOf("M2", "CN1", "CC10", "CTP", "CTF", "CTT", "CTA", "CTB"), sent.map { it.second })
+        assertEquals(listOf("M2", "CN1", "CC10", "CTP", "CTF", "CTT", "CTA", "CTB"), withoutVolumes().map { it.second })
     }
 
     @Test
@@ -183,11 +190,11 @@ class EmulatorEngineTest {
     @Test
     fun `the whole distance is sent instead of the distance to the action`() = runTest {
         startEngine {
-            updateNavigation { it.copy(started = true, showDistanceToAction = false, fullDistance = 1234) }
+            updateNavigation { it.copy(started = true, showDistanceToAction = false, fullDistance = 123.4) }
             setMode(Mode.AUX)
         }
         until(500)
-        assertEquals(listOf("ND1234"), startingWith("ND"))
+        assertEquals(listOf("ND123.4"), startingWith("ND"))
         assertTrue(startingWith("NB").isEmpty())
         assertEquals(listOf("NM1"), startingWith("NM"))
     }
@@ -229,7 +236,69 @@ class EmulatorEngineTest {
         startEngine { setMode(Mode.AUX) }
         until(3_000)
         assertEquals(listOf(0L, 1_000L, 2_000L, 3_000L), at("M4"))
-        assertEquals(4, sent.size)
+        assertEquals(4, withoutVolumes().size)
+    }
+
+    @Test
+    fun `all five levels are told when the link comes up, and then only the ones that change`() = runTest {
+        val store = startEngine { setVolume { it.copy(main = 12, navigation = 3) } }
+        until(1_000)
+        assertEquals(
+            listOf(0L to "VM12", 100L to "VN3", 200L to "VP0", 300L to "VV0", 400L to "VT0"),
+            volumes(),
+        )
+        store.setVolume { it.copy(main = 13, voice = 7) }
+        until(1_300)
+        assertEquals(listOf(1_000L to "VM13", 1_100L to "VV7"), volumes().drop(5))
+        // A level that did not change is not told again
+        store.setVolume { it.copy(main = 13) }
+        until(3_000)
+        assertEquals(7, volumes().size)
+    }
+
+    @Test
+    fun `a level that changes while the others are still being told is not lost`() = runTest {
+        val store = startEngine()
+        until(50)
+        // Only the main level was told: the rest of the round goes on with the values of this moment
+        store.setVolume { it.copy(main = 5, telephone = 9) }
+        until(600)
+        assertEquals(
+            listOf(0L to "VM0", 50L to "VM5", 150L to "VN0", 250L to "VP9", 350L to "VV0", 450L to "VT0"),
+            volumes(),
+        )
+    }
+
+    @Test
+    fun `levels changed while the link is down are told when it comes back`() = runTest {
+        val store = startEngine()
+        until(500)
+        linkUp.value = false
+        runCurrent()
+        store.setVolume { it.copy(traffic = 4) }
+        until(1_500)
+        assertEquals(5, volumes().size)
+
+        linkUp.value = true
+        runCurrent()
+        until(2_100)
+        // What the adapter knew before the link was lost does not count: the round starts over
+        assertEquals(
+            listOf(1_500L to "VM0", 1_600L to "VN0", 1_700L to "VP0", 1_800L to "VV0", 1_900L to "VT4"),
+            volumes().drop(5),
+        )
+    }
+
+    @Test
+    fun `levels go in the radio mode too, next to its own frames`() = runTest {
+        startEngine {
+            setVolume { it.copy(traffic = 4) }
+            setMode(Mode.RADIO)
+        }
+        until(800)
+        assertEquals(listOf(0L, 100L, 200L, 300L, 400L), volumes().map { it.first })
+        assertEquals(listOf("VM0", "VN0", "VP0", "VV0", "VT4"), volumes().map { it.second })
+        assertEquals(listOf(0L, 700L), at("M1"))
     }
 
     @Test
@@ -238,7 +307,7 @@ class EmulatorEngineTest {
             updateMp3 { cd.copy(tracksCount = 0, trackNumber = 1, trackName = "Song") }
             setMode(Mode.BT_MUSIC)
         }
-        assertEquals(listOf("M2", "CN1", "CC0", "CTPМузыка"), sent.map { it.second }.take(4))
+        assertEquals(listOf("M2", "CN1", "CC0", "CTPМузыка"), withoutVolumes().map { it.second }.take(4))
     }
 
     @Test
