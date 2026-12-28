@@ -28,6 +28,16 @@ internal object ClusterMessages {
     /** The id the phone module answers the cluster on; the flow control for its messages on 0x4CE goes there too. */
     const val PHONE_ID = 0x4C6
 
+    /** The id the USB module answers the cluster on; the flow control for its messages comes back on 0x4CF. */
+    const val MODULE_ID = 0x4C7
+
+    /** The message type of the module of the additional inputs and the code of its list. */
+    private const val TYPE_MODULE = 0x51
+    private const val CODE_MODULE_LIST = 0x14
+
+    /** A name of the list of the USB module is cut by the cluster at 21 characters. */
+    const val MODULE_NAME_MAX = 21
+
     /** The message type of the title: it makes the cluster ask for the list of the media page afresh. */
     private const val TYPE_TITLE = 0x40
 
@@ -94,6 +104,37 @@ internal object ClusterMessages {
             out.write(entry.id + 1 shr 16)
             out.write(entry.id + 1 shr 8)
             out.write(entry.id + 1)
+        }
+        return out.toByteArray()
+    }
+
+    /**
+     * The list of the USB module, the page «AUX - iPod» of the cluster (on the stand, 2026-12-28): [total] is the
+     * number of the entries in the whole list and [names] the entries that follow, up to six. The cluster takes
+     * the answer only when it repeats its ask — zeros, and the number of the first entry, which is 1 — as the
+     * number of the first record; it reads how many entries follow in bits 0..4 of byte 12, and with a zero
+     * there it shows «Загрузка данных» for good. A record is its number, a word, and the name to a zero byte.
+     */
+    fun moduleList(total: Int, names: List<String>): ByteArray {
+        require(names.size in 1..VISIBLE_MAX) { "the list of the module carries 1..$VISIBLE_MAX names, not ${names.size}" }
+        require(total in 1..0xFFFF) { "the cluster counts the entries of the list of the module with a word, not $total" }
+        val out = ByteArrayOutputStream(14 + names.size * (2 + MODULE_NAME_MAX + 1))
+        out.write(TYPE_MODULE)
+        out.write(CODE_MODULE_LIST)
+        // The list itself — not a state of the module — and the kind 1 of it
+        out.write(0x01)
+        out.write(0x01)
+        // The ask repeated: three words and a byte, zero as the cluster asked
+        repeat(6) { out.write(0) }
+        out.write(total shr 8)
+        out.write(total)
+        out.write(names.size)
+        out.write(0)
+        for (name in names) {
+            out.write(0)
+            out.write(1)
+            out.write(ClusterCharset.encode(ClusterCharset.truncate(name.ifBlank { " " }, MODULE_NAME_MAX)))
+            out.write(0)
         }
         return out.toByteArray()
     }

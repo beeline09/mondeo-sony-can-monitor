@@ -72,6 +72,7 @@ MM-CAN (мультимедиа и комфорт: Sony, Bluetooth/USB-модул
 | `be_dis.py` | дизассемблер objdump (arm-none-eabi) big-endian, режим thumb/arm, только чётные адреса | `be_dis.py img/… 0x5000 0x2bcd6 0x72 thumb` |
 | `mkdoc.py` | генерирует `docs/ai-agents/cluster-fw/gen-rx-table.md`, `gen-tx-table.md`, `gen-signals.md` | `mkdoc.py out/decomp.c docs/ai-agents/cluster-fw` |
 | `callers.py` | кто кого вызывает по тексту декомпилята: `callers.py out/decomp.c 69358,69e50` — кто вызывает перечисленные; `-callees <addr>` — кого вызывает функция | `callers.py out/decomp.c 694d8`
+| `fieldxref.py` | кто читает и пишет поля структуры в ОЗУ: `fieldxref.py out/decomp.c img/1122-preFL-main.bin <lo> <hi>` — диапазон байтов; понимает `DAT_x + off` и локальные псевдонимы базового указателя (`iVar1 = DAT_…`), выдаёт `FIELD=R/W` по функциям | `fieldxref.py … 4000AD30 4000AD48` |
 | `site_mscan_frames.py` | черновики описаний кадров MS-CAN для сайта (текст по битам) из `mechanics.json` | `site_mscan_frames.py mechanics.json <dir>` |
 | `dataflash_strings.py` | тексты data-flash (файл `*-flash.vbf`): `dump [lo hi]`, `unique [lo hi]`, `doc <out.md>` → `gen-dataflash-strings.md` | `dataflash_strings.py doc img/1122-preFL-flash.bin docs/ai-agents/cluster-fw/gen-dataflash-strings.md` |
 

@@ -106,6 +106,15 @@ internal sealed interface ClusterEvent {
     /** A frame of the channel of the phone module; its frames make a message, see `ClusterLink`. */
     data class Phone(override val frame: ClusterFrame) : ClusterEvent
 
+    /**
+     * The cluster asks the USB module for its list — the page «AUX - iPod» that opens on the line «iPod» of
+     * «Дополнит. входа» (on the stand, 2026-12-28). The frame carries the ask: three words, the number of the
+     * first entry [first] and two bytes; this list asks with zeros and the first entry 1, the same frame every
+     * time. The first answer gives six entries and every next one the entry after the last one taken, first:
+     * the frame does not say which one it wants, so the app counts them.
+     */
+    data class ModuleListRequest(val first: Int, override val frame: ClusterFrame) : ClusterEvent
+
     /** A frame nothing is done for yet; it is still shown in the log. */
     data class Other(override val frame: ClusterFrame) : ClusterEvent
 }
@@ -167,6 +176,12 @@ internal fun ClusterFrame.decode(): ClusterEvent = when (id) {
         ClusterEvent.Source(type = bits(0, 0, 3).takeIf { it != 0 } ?: bits(0, 4, 7), source = this[1], frame = this)
     }
     ClusterIds.PHONE_MODULE -> ClusterEvent.Phone(this)
+    // The list of the USB module: the three words of the ask are zero, and the number of the first entry stands in bytes 6 and 7
+    ClusterIds.AUX_REQUEST -> if (word(0, 1) == 0 && word(2, 3) == 0 && this[5] == 0 && this[4] and 3 == 0 && word(6, 7) != 0) {
+        ClusterEvent.ModuleListRequest(first = word(6, 7), frame = this)
+    } else {
+        ClusterEvent.Other(this)
+    }
     else -> ClusterEvent.Other(this)
 }
 
@@ -225,6 +240,7 @@ internal fun ClusterEvent.describe(): String = when (this) {
         0x3 -> "Телефон: подтверждение потока приборки — можно слать дальше"
         else -> "Телефон: сообщение, ${frame[0]} байт"
     }
+    is ClusterEvent.ModuleListRequest -> "Запрос списка модуля USB: блок с записи №$first"
     is ClusterEvent.Other -> when (frame.id) {
         ClusterIds.STATIONS_CMD8 -> "Команда 8 списка станций: ${frame.bits(0, 4, 7)}, индекс ${frame[1]}, аргумент ${frame.bits(2, 3, 7)}"
         ClusterIds.SD_REQUEST -> "Запрос SD-карты"

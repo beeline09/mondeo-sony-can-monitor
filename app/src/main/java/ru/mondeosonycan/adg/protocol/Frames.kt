@@ -156,10 +156,14 @@ internal object Frames {
      * and the state in 2E5 that the cluster wants of a module ready to be browsed: `b1[2..4] = 3` is the
      * type and `b3[0..3] = 1` the state (0x4000AE6A and 0x4000AE69 of the firmware, docs/ai-agents/cluster-fw/21.14.2);
      * the stock module sent `6D 25 20 10 11` — type 1, state 0. The cluster makes the line "USB" of
-     * «Дополнит. входа» come alive with the state in 2E5 (on the stand, 2026-12-26).
+     * «Дополнит. входа» come alive with the state in 2E5 (on the stand, 2026-12-26). 4DC `68 03` is the
+     * module with its list: bits 3 and 5 of byte 0 name the iPod, and bits 0 and 1 of byte 1 set the bit
+     * of the module's state (0x4000AE68, bit 6) without which the line "iPod" does not open the list
+     * «AUX - iPod» (on the stand, 2026-12-28); the adapter's own 4DC is `A8 00`.
      */
     fun moduleFrames(): List<String> = listOf(
         usbFunction(),
+        cyclic(0x4DC, 1_000, 0x68, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00),
         cyclic(0x1E7, 1_000, 0x00, 0x00, 0x00, 0x40),
         cyclic(0x2E7, 1_000, 0xFF, 0xFF, 0x01, 0x20),
         cyclic(0x2E5, 1_000, 0x6D, 0x2D, 0x20, 0x11, 0x11),
@@ -169,7 +173,7 @@ internal object Frames {
     /** The frames of the screen of a USB, iPod or Bluetooth module; the ids they may be kept under, to take them away again. */
     fun source(source: UsbSource): List<String> = if (source == UsbSource.IPOD) listOf(ipodFunction()) else moduleFrames()
 
-    val SOURCE_IDS = listOf(0x1E6, 0x1E7, 0x2E7, 0x2E5, 0x50F)
+    val SOURCE_IDS = listOf(0x1E6, 0x4DC, 0x1E7, 0x2E7, 0x2E5, 0x50F)
 
     /** Eight characters of the line of 1E9, as a raw pipe carries them: the text of the screens "Phone" and "USB". */
     fun textLine(text: String): String {

@@ -256,6 +256,12 @@ class ClusterLink(
     /** The title went to the cluster at this moment: the list screen it opens now is the app's own doing. */
     private var titleAt = 0L
 
+    /** The entry of the list of the USB module the cluster asks for next, counted from 1; the frame of its ask does not say which one. */
+    private var moduleNext = 1
+
+    /** When the cluster asked for the list of the USB module the last time: a list opened again begins afresh. */
+    private var moduleAskedAt = 0L
+
     /** The messages of the cluster to the phone module on 0x4CE, see [ClusterEvent.Phone]. */
     private val phoneChannel = IsotpReceiver()
 
@@ -405,6 +411,7 @@ class ClusterLink(
             is ClusterEvent.NavListRequest -> scope.launch { answerNavList(event) }
             is ClusterEvent.NavAction -> onNavAction(event)
             is ClusterEvent.Stations -> scope.launch { answerStations(event) }
+            is ClusterEvent.ModuleListRequest -> scope.launch { answerModuleList() }
             else -> {}
         }
         if (emulationOn.value) {
@@ -784,6 +791,30 @@ class ClusterLink(
         transmit(ClusterMessages.navList(total, request.slot, entries), "Список навигации «$list»: строки $first…${end - 1} из $total")
     }
 
+    /**
+     * The request of the cluster for the list of the USB module, the page «AUX - iPod» of its menu «Дополнит.
+     * входа» (on the stand, 2026-12-28). The list is the root of the library — its folders, then its tracks —,
+     * shown only: OK on a line closes the page without a word to the module. The frame of the ask is the same
+     * for every entry, so the app counts them: the first answer gives six entries, and every next one must
+     * begin with the entry after the last one the cluster took — it loads the rest of the list one entry at a
+     * time, right after the answer, until it has them all. A list opened again begins afresh: the asks within
+     * one list follow each other within a second, and the page has to be closed and opened again in between.
+     */
+    private suspend fun answerModuleList() {
+        val time = now()
+        if (time - moduleAskedAt > MODULE_SESSION_GAP_MS) moduleNext = 1
+        moduleAskedAt = time
+        val names = player.linesAt(emptyList()).map(::name).ifEmpty { listOf(EMPTY_LIST) }
+        val first = moduleNext.coerceIn(1, names.size)
+        val end = minOf(first + ClusterMessages.VISIBLE_MAX, names.size + 1)
+        transmit(
+            ClusterMessages.moduleList(names.size, names.subList(first - 1, end - 1)),
+            "Список модуля USB: записи $first…${end - 1} из ${names.size}",
+            ClusterMessages.MODULE_ID,
+        )
+        moduleNext = if (first == 1) ClusterMessages.VISIBLE_MAX + 1 else first + 1
+    }
+
     /** OK in the menu «Навигация» of the cluster, pressed on its keys: the guidance is cancelled, or the navigator is asked for a route. */
     private fun onNavAction(event: ClusterEvent.NavAction) {
         val navigation = store.state.value.navigation
@@ -984,6 +1015,9 @@ class ClusterLink(
 
         /** How long after the title the list request of the cluster is the app's own doing. */
         private const val TITLE_SETTLE_MS = 3_000L
+
+        /** A silence this long between two asks for the list of the USB module means the list was closed and opened again. */
+        private const val MODULE_SESSION_GAP_MS = 3_000L
 
         private const val TAB_BUFFER = 4
 
