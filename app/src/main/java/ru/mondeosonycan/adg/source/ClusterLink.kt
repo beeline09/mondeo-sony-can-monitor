@@ -411,7 +411,9 @@ class ClusterLink(
             is ClusterEvent.NavListRequest -> scope.launch { answerNavList(event) }
             is ClusterEvent.NavAction -> onNavAction(event)
             is ClusterEvent.Stations -> scope.launch { answerStations(event) }
-            is ClusterEvent.ModuleListRequest -> scope.launch { answerModuleList() }
+            // The list of the USB module is the module's own: it is answered while the app is that module (the USB tab),
+            // not from the OFF page or another source
+            is ClusterEvent.ModuleListRequest -> if (store.state.value.mode == Mode.USB) scope.launch { answerModuleList() }
             else -> {}
         }
         if (emulationOn.value) {
