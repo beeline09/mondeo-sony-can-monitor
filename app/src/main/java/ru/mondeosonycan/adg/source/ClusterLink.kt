@@ -352,10 +352,11 @@ class ClusterLink(
     }
 
     /**
-     * A page of the list of the USB module the cluster is on: the folder of the library and the first entry of its
-     * page in it; [TOP] is the first page of the root, the list the page opens with.
+     * A page of the list of the USB module the cluster is on: the way to its list in the tree of the module (the
+     * folders of the library, or the categories of the iPod) and the first entry of the page in it; [TOP] is the
+     * first page of the root, the list the page opens with.
      */
-    private data class ModulePlace(val path: List<Int>, val offset: Int) {
+    private data class ModulePlace(val path: List<Int>, val offset: Int = 0) {
         /** The first page of the root: no list is above it. */
         val isTop: Boolean get() = path.isEmpty() && offset == 0
 
@@ -832,16 +833,20 @@ class ClusterLink(
 
     /**
      * The request of the cluster for the list of the USB module, the page «AUX - iPod» of its menu «Дополнит.
-     * входа» (on the stand, 2026-12-28). The list is the library as the page «Music» shows it: the top of it is
-     * asked for when the page opens and after OK, and «вправо» on a line asks for that line with its number — what
-     * is answered is shown as the next list: the content of a folder or the next page of a long one. OK on a line
-     * sends its number back, see [onModuleSelect]. The ask does not say which folder is meant, and «влево» from a
-     * nested list is not told to the module at all: the cluster shows its cached copy of the list above, and the
-     * app still believes it is in the nested one. So the line asked for is looked for from the app's place upwards:
-     * a folder or «Ещё» there is opened, and a track, or no such line, means the cluster is higher — the list the
-     * user sees is above the one the app keeps — so the way up is walked one list at a time until the line is one
-     * to open; the top is the limit, where a track opens nothing and the list is shown again. The page of the app
-     * follows the folder that was opened, as it does in the list of the disc.
+     * входа» (on the stand, 2026-12-28). «Вправо» on a line asks for that line with its number — the number of the
+     * line in the list the cluster shows — and what is answered is shown as the next list: the list a
+     * [ModuleLine.Into] line opens (a folder, a category of the iPod, the next page), or the same list again when
+     * the line is a track or there is no such line: a track has nothing to open, OK plays it ([onModuleSelect]).
+     * The ask does not say which list is meant, and «влево» from a nested list is not told to the module at all —
+     * the cluster shows its cached copy of the list above —, so the app keeps the place ([modulePlace]); when the
+     * list has no line with that number, the cluster is higher than the app believed, and the way up is walked one
+     * list at a time. The page of the app follows the folder of the library that was opened, as it does in the list
+     * of the disc.
+     *
+     * The page of the cluster is the menu of an iPod (on the stand, 2026-12-28: the icon of a line is fixed by its
+     * number — a playlist, an artist, an album, folders, a song —, and the arrow is drawn on the first five lines),
+     * so with the source iPod the top list is made as that menu expects, [IPOD_CATEGORIES]; with the source USB
+     * the top list is the root of the library.
      *
      * Every page holds at most six lines — the cluster takes six and gives every answer's first line the number
      * 1, so a longer list would have lines the choice could not tell apart; a longer one ends with the line
@@ -858,36 +863,89 @@ class ClusterLink(
             moduleAfterChoice = false
         } else {
             var place = modulePlace
-            var entry = moduleRows(place).getOrNull(request.count - 1)
-            while (!place.isTop && (entry == null || entry.second is BrowseLine.Track)) {
+            var line = moduleLines(place).getOrNull(request.count - 1)
+            // No line with that number: the cluster shows a list above the one the app believed it was on
+            while (line == null && !place.isTop) {
                 place = place.up()
-                entry = moduleRows(place).getOrNull(request.count - 1)
+                line = moduleLines(place).getOrNull(request.count - 1)
             }
-            val line = entry?.second
-            modulePlace = when {
-                line is BrowseLine.SubFolder -> ModulePlace(line.path, 0).also { openOnApp(line.path) }
-                // «Ещё» — the next page of the list; without the emulation the lines are the monitor's and open nothing
-                entry != null && line == null && emulationOn.value -> place.copy(offset = place.offset + MODULE_PAGE)
-                // A track of the top, or no such line: nothing opens, the list is shown again
-                else -> place
-            }
+            modulePlace = if (line is ModuleLine.Into) line.place.also(::openedOnApp) else place
         }
-        val rows = moduleRows(modulePlace)
+        val rows = moduleLines(modulePlace)
         transmit(
-            ClusterMessages.moduleList(rows.size, rows.map { it.first }, request.path1, request.path2, request.echo),
+            ClusterMessages.moduleList(rows.size, rows.map { it.name }, request.path1, request.path2, request.echo),
             "Список модуля USB: ${if (modulePlace.isTop) "начало" else "строка ${request.count}"}, ${rows.size} записей",
             ClusterMessages.MODULE_ID,
         )
     }
 
-    /** The lines of the page the cluster is on with the entries they stand for: the folder from [ModulePlace.offset], or «Ещё» for the rest. */
-    private fun moduleRows(place: ModulePlace): List<Pair<String, BrowseLine?>> {
-        if (!emulationOn.value) {
-            return monitor?.lines().orEmpty().filterNot { it.isBlank() }.map { it to null }.ifEmpty { listOf(EMPTY_LIST to null) }
+    /** A line of the list of the USB module as the app keeps it: [Into] opens another list, [Play] is a track; [track] is null when the list is the monitor's, which has nothing to play. */
+    private sealed interface ModuleLine {
+        val name: String
+
+        data class Into(override val name: String, val place: ModulePlace) : ModuleLine
+
+        data class Play(override val name: String, val track: BrowseLine.Track?) : ModuleLine
+    }
+
+    /** The lines of the page of the list of the module the cluster is on: the entries of its list from the first entry of the page, the sixth line being «Ещё» for the rest. */
+    private fun moduleLines(place: ModulePlace): List<ModuleLine> {
+        val entries = if (emulationOn.value) moduleEntries(place.path) else monitor?.lines().orEmpty().filterNot { it.isBlank() }.map { ModuleLine.Play(it, null) }
+        val shown = entries.drop(place.offset)
+        return when {
+            entries.isEmpty() -> listOf(ModuleLine.Play(EMPTY_LIST, null))
+            shown.size <= ClusterMessages.VISIBLE_MAX -> shown
+            else -> shown.take(MODULE_PAGE) + ModuleLine.Into(MODULE_MORE, place.copy(offset = place.offset + MODULE_PAGE))
         }
-        val entries = player.linesAt(place.path).filterNot { it is BrowseLine.Up }.drop(place.offset)
-        return if (entries.size <= ClusterMessages.VISIBLE_MAX) entries.map { name(it) to it }
-        else entries.take(MODULE_PAGE).map { name(it) to it } + (MODULE_MORE to null)
+    }
+
+    /**
+     * The entries of the list of the module the [path] leads to. With the source iPod it is the menu of an iPod:
+     * «Плейлисты» are the folders of the root with everything inside them, «Исполнители» and «Альбомы» come from
+     * the tags of the tracks, «Папки» is the tree of the library, «Песни» is every track of it — a playlist is a
+     * folder of the root, with everything inside it. With the source USB
+     * it is the tree of the library itself.
+     */
+    private fun moduleEntries(path: List<Int>): List<ModuleLine> {
+        val library = player.state.value.library
+        val ipod = store.state.value.music == MusicSource.IPOD
+        if (!ipod) return folderLines(library, path, emptyList())
+        if (path.isEmpty()) return IPOD_CATEGORIES.mapIndexed { index, name -> ModuleLine.Into(name, ModulePlace(listOf(index))) }
+        val inside = path.drop(1)
+        return when (path[0]) {
+            IPOD_PLAYLISTS -> if (inside.isEmpty()) folderLines(library, emptyList(), path).filterIsInstance<ModuleLine.Into>() else Library.folder(library, inside)?.let { tracksInside(it, inside) }.orEmpty()
+            IPOD_FOLDERS -> folderLines(library, inside, path.dropLast(inside.size))
+            IPOD_ARTISTS -> grouped(iPodGroups(library) { it.artist }, inside, path)
+            IPOD_ALBUMS -> grouped(iPodGroups(library) { if (it.artist.isBlank()) it.album else "${it.artist} — ${it.album}" }, inside, path)
+            else -> Library.flat(library).map { play(it.ref, it.track) }
+        }
+    }
+
+    /** The folders and the tracks of the folder of the library at [folder] as lines of the list of the module; [prefix] is the way to that folder in the tree of the module. */
+    private fun folderLines(library: MediaFolder, folder: List<Int>, prefix: List<Int>): List<ModuleLine> {
+        val node = Library.folder(library, folder) ?: return emptyList()
+        return node.folders.mapIndexed { index, sub -> ModuleLine.Into(name(BrowseLine.SubFolder(folder + index, sub.name)), ModulePlace(prefix + folder + index)) } +
+            node.tracks.mapIndexed { index, track -> play(TrackRef(folder, index), track) }
+    }
+
+    /** Every track of the folder and of everything inside it, with where it is. */
+    private fun tracksInside(folder: MediaFolder, path: List<Int>): List<ModuleLine> =
+        folder.tracks.mapIndexed { index, track -> play(TrackRef(path, index), track) } +
+            folder.folders.flatMapIndexed { index, sub -> tracksInside(sub, path + index) }
+
+    /** The tracks of the library by [tag] — an artist or an album — in the order of the tags; the tracks without the tag are left out. */
+    private fun iPodGroups(library: MediaFolder, tag: (MediaTrack) -> String): List<Pair<String, List<LibraryTrack>>> =
+        Library.flat(library).filter { tag(it.track).isNotBlank() }.groupBy { tag(it.track) }
+            .map { (name, tracks) -> name to tracks }.sortedWith(compareBy(nameOrder) { it.first })
+
+    /** The list of the groups, or the tracks of the group number [inside] when the way leads into one. */
+    private fun grouped(groups: List<Pair<String, List<LibraryTrack>>>, inside: List<Int>, path: List<Int>): List<ModuleLine> =
+        if (inside.isEmpty()) groups.mapIndexed { index, (name, _) -> ModuleLine.Into(name, ModulePlace(path + index)) }
+        else groups.getOrNull(inside.first())?.second.orEmpty().map { play(it.ref, it.track) }
+
+    private fun play(ref: TrackRef, track: MediaTrack): ModuleLine.Play {
+        val line = BrowseLine.Track(ref, track)
+        return ModuleLine.Play(name(line), line)
     }
 
     /**
@@ -901,8 +959,14 @@ class ClusterLink(
     private fun onModuleSelect(event: ClusterEvent.ModuleSelect) {
         moduleAfterChoice = true
         moduleAfterChoiceAt = now()
-        val line = moduleRows(modulePlace).getOrNull(event.id - 1)?.second as? BrowseLine.Track ?: return
-        if (emulationOn.value) player.choose(line, byCluster = true)
+        val line = moduleLines(modulePlace).getOrNull(event.id - 1) as? ModuleLine.Play ?: return
+        if (emulationOn.value) line.track?.let { player.choose(it, byCluster = true) }
+    }
+
+    /** The cluster walked into a folder of the library: the page of the app shows it too; the categories of the iPod have no page of their own. */
+    private fun openedOnApp(place: ModulePlace) {
+        val folder = if (store.state.value.music == MusicSource.IPOD) place.path.takeIf { it.firstOrNull() == IPOD_FOLDERS }?.drop(1) ?: return else place.path
+        openOnApp(folder)
     }
 
     /** The cluster walked into a folder: the page of the app shows it too, and the list of the disc is not told of it. */
@@ -1125,6 +1189,14 @@ class ClusterLink(
 
         /** The line that leads to the next page of a long list of the module: no dots — the cluster's font has no ellipsis, and the answer with three of them was rejected on the stand (2026-12-28 20:11). */
         private const val MODULE_MORE = "Ещё"
+
+        /** The menu of the iPod as the page of the cluster expects it: an icon for each of the five lines, in this order (on the stand, 2026-12-28). */
+        private val IPOD_CATEGORIES = listOf("Плейлисты", "Исполнители", "Альбомы", "Папки", "Песни")
+
+        private const val IPOD_PLAYLISTS = 0
+        private const val IPOD_ARTISTS = 1
+        private const val IPOD_ALBUMS = 2
+        private const val IPOD_FOLDERS = 3
 
         private const val TAB_BUFFER = 4
 

@@ -161,7 +161,7 @@
     <string name="phone_calls_missed">Пропущ. вызовы</string>
     <string name="phone_calls_none">Строк нет</string>
     <string name="mp3_device_hint_line_in">Line In: на приборе экран «AUX - Line In» без списка, папки и файлы выбираются здесь</string>
-    <string name="mp3_device_hint_module">USB и iPod: на приборе экран модуля и его список «AUX - iPod» — «вправо» на папке открывает её, OK на треке включает его; «влево» из вложенного списка приборка не сообщает — если после него открылась не та папка, нажмите OK и откройте список заново</string>
+    <string name="mp3_device_hint_module">USB и iPod: на приборе список «AUX - iPod» (открывается «вправо» на «iPod» в «Дополнит. входа»): «вправо» на папке открывает её, OK на треке включает его. Для iPod список построен как ждёт приборка: Плейлисты / Исполнители / Альбомы / Папки / Песни. «Влево» из вложенного списка приборка не сообщает — если после него открылась не та папка, нажмите OK и откройте список заново</string>
     <string name="usb_text">Название трека</string>
     <string name="console_command">Команда адаптеру</string>
     <string name="console_send">Отправить</string>
