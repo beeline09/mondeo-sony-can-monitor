@@ -110,34 +110,51 @@ internal object ClusterMessages {
 
     /**
      * The list of the USB module, the page «AUX - iPod» of the cluster (on the stand, 2026-12-28): [total] is the
-     * number of the entries in the whole list and [names] the entries that follow, up to six. The cluster takes
-     * the answer only when it repeats its ask — zeros, and the number of the first entry, which is 1 — as the
-     * number of the first record; it reads how many entries follow in bits 0..4 of byte 12, and with a zero
-     * there it shows «Загрузка данных» for good. A record is its number, a word, and the name to a zero byte.
+     * number of entries in the list shown and [names] the entries that follow, up to six. The cluster takes the
+     * answer only when it repeats its ask — the words [path1] and [path2] in bytes 4…7, the third word and the
+     * number of the line it asked for as [echo] in bytes 8…9, and the number of the first entry, which is 1, as
+     * the number of the first record; it reads how many entries follow in bits 0..4 of byte 12, and with a zero
+     * there it shows «Загрузка данных» for good. A record is its number, a word, and the name to a zero byte:
+     * the numbers count the lines from 1 — only the first one is checked by the cluster; when a line is chosen,
+     * the cluster sends the number of the line in its list and not this number (the frame 0x1FB).
      */
-    fun moduleList(total: Int, names: List<String>): ByteArray {
+    fun moduleList(total: Int, names: List<String>, path1: Int = 0, path2: Int = 0, echo: Int = 0): ByteArray {
         require(names.size in 1..VISIBLE_MAX) { "the list of the module carries 1..$VISIBLE_MAX names, not ${names.size}" }
         require(total in 1..0xFFFF) { "the cluster counts the entries of the list of the module with a word, not $total" }
+        require(path1 in 0..0xFF && path2 in 0..0xFF) { "the words of the ask are repeated as (high byte × 257 + low byte): only values below 256, not $path1 and $path2" }
+        require(echo in 0..0xFFFF) { "the echo of the ask is a word, not $echo" }
         val out = ByteArrayOutputStream(14 + names.size * (2 + MODULE_NAME_MAX + 1))
         out.write(TYPE_MODULE)
         out.write(CODE_MODULE_LIST)
         // The list itself — not a state of the module — and the kind 1 of it
         out.write(0x01)
         out.write(0x01)
-        // The ask repeated: three words and a byte, zero as the cluster asked
-        repeat(6) { out.write(0) }
+        // The ask repeated: two words, then the third word above the number of the line
+        out.write(0)
+        out.write(path1)
+        out.write(0)
+        out.write(path2)
+        out.write(echo shr 8)
+        out.write(echo)
         out.write(total shr 8)
         out.write(total)
         out.write(names.size)
         out.write(0)
-        for (name in names) {
+        names.forEachIndexed { number, name ->
             out.write(0)
-            out.write(1)
+            out.write(number + 1)
             out.write(ClusterCharset.encode(ClusterCharset.truncate(name.ifBlank { " " }, MODULE_NAME_MAX)))
             out.write(0)
         }
         return out.toByteArray()
     }
+
+    /**
+     * The module's «I am here» without a list: a message of the module the cluster takes for no answer. It still
+     * makes the cluster send the request for the list it was holding: after an ask that got no answer the cluster
+     * asks nothing more until the module says something (on the stand, 2026-12-28).
+     */
+    fun moduleAlive(): ByteArray = byteArrayOf(TYPE_MODULE.toByte(), CODE_MODULE_LIST.toByte(), 0, 0, 0, 0, 0)
 
     /**
      * A list of the menu «Навигация» of the cluster: [total] is the number of the names in the whole

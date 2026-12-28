@@ -19,6 +19,8 @@ import ru.mondeosonycan.adg.protocol.Arrows
 import ru.mondeosonycan.adg.protocol.EmulatorStore
 import ru.mondeosonycan.adg.protocol.EmulatorState
 import ru.mondeosonycan.adg.protocol.Mp3State
+import ru.mondeosonycan.adg.protocol.MusicSource
+import ru.mondeosonycan.adg.protocol.UsbState
 import ru.mondeosonycan.adg.protocol.NavigationState
 import ru.mondeosonycan.adg.protocol.RadioBand
 import ru.mondeosonycan.adg.protocol.RadioState
@@ -126,7 +128,7 @@ private fun MainScreenPreview(windowSizeClass: WindowSizeClass) {
 private fun Mp3ScreenMonitoringPreview() {
     val store = remember { EmulatorStore() }
     MondeoTheme {
-        Mp3Screen(demoMp3, store, rig().player, rig().link, Mp3Mode.MONITORING, {})
+        Mp3Screen(demoMp3, UsbState(), MusicSource.CD, store, rig().player, rig().link, Mp3Mode.MONITORING, {})
     }
 }
 
@@ -136,7 +138,7 @@ private fun Mp3ScreenMonitoringPreview() {
 private fun Mp3ScreenEmulationPreview() {
     val previewRig = rig()
     MondeoTheme {
-        Mp3Screen(previewRig.store.state.value.mp3, previewRig.store, previewRig.player, previewRig.link, Mp3Mode.EMULATION, {})
+        Mp3Screen(previewRig.store.state.value.mp3, previewRig.store.state.value.usb, MusicSource.CD, previewRig.store, previewRig.player, previewRig.link, Mp3Mode.EMULATION, {})
     }
 }
 

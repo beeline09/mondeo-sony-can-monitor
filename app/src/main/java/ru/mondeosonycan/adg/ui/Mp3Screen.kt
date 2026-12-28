@@ -61,7 +61,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filter
 import ru.mondeosonycan.adg.R
 import ru.mondeosonycan.adg.protocol.ClusterMessages
-import ru.mondeosonycan.adg.protocol.Destination
 import ru.mondeosonycan.adg.protocol.EmulatorStore
 import ru.mondeosonycan.adg.protocol.HeadUnitProfile
 import ru.mondeosonycan.adg.protocol.Mp3State
@@ -74,7 +73,8 @@ import ru.mondeosonycan.adg.source.EmulationState
 import ru.mondeosonycan.adg.source.MediaTrack
 import ru.mondeosonycan.adg.source.MonitorList
 import ru.mondeosonycan.adg.source.PlayerState
-import ru.mondeosonycan.adg.protocol.UsbSource
+import ru.mondeosonycan.adg.protocol.UsbState
+import ru.mondeosonycan.adg.protocol.MusicSource
 
 /** Largest number of tracks and track number the cluster can show. */
 private const val MAX_TRACK = 65533
@@ -104,14 +104,16 @@ internal object Mp3ScreenTags {
 }
 
 /**
- * The devices the emulated library is played from, as the tabs of the page: the single disc, the changer
- * with its discs, and the USB and the iPod of the page USB. The list under the tabs is the same for all of them.
+ * The devices the emulated library is played from, as the chips of the page: the single disc, the changer
+ * with its discs, the USB and the iPod of the module, and the input Line In. A chip switches the source on the
+ * cluster only — its screen and the way it asks for the list; the library under them is the same for all.
  */
-private enum class Device(@StringRes val label: Int) {
-    CD(R.string.mp3_device_cd),
-    CHANGER(R.string.mp3_device_changer),
-    USB(R.string.mp3_device_usb),
-    IPOD(R.string.mp3_device_ipod),
+private enum class Device(@StringRes val label: Int, val source: MusicSource) {
+    CD(R.string.mp3_device_cd, MusicSource.CD),
+    CHANGER(R.string.mp3_device_changer, MusicSource.CHANGER),
+    USB(R.string.mp3_device_usb, MusicSource.USB),
+    IPOD(R.string.mp3_device_ipod, MusicSource.IPOD),
+    LINE_IN(R.string.mp3_device_line_in, MusicSource.LINE_IN),
 }
 
 /** The discs of the magazine of the changer. */
@@ -125,6 +127,8 @@ private val DISCS = 1..6
 @Composable
 fun Mp3Screen(
     mp3: Mp3State,
+    usb: UsbState,
+    source: MusicSource,
     store: EmulatorStore,
     player: EmulatedPlayer,
     link: ClusterLink,
@@ -152,7 +156,7 @@ fun Mp3Screen(
         }
         when (mode) {
             Mp3Mode.MONITORING -> MonitoringMp3(mp3, store, link, Modifier.weight(1f))
-            Mp3Mode.EMULATION -> EmulationBrowser(player, store, link, onHeadUnit, Modifier.weight(1f))
+            Mp3Mode.EMULATION -> EmulationBrowser(player, store, link, usb, source, onHeadUnit, Modifier.weight(1f))
         }
     }
 }
@@ -296,14 +300,17 @@ private fun keyOf(line: BrowseLine): String = when (line) {
 /**
  * The emulated library: as folders that are walked one by one, or as one flat list. It is the same
  * list the cluster shows: what is opened or chosen here is opened or chosen there, and the other
- * way round. The device above the tabs tells what the cluster is shown: the disc, or the changer
- * with the disc chosen among the discs — every one of them the folder of the root with its number.
+ * way round. The device above the tabs tells what the cluster is shown: the disc, the changer with the disc
+ * chosen among the discs — every one of them the folder of the root with its number —, the USB or the iPod of
+ * the module, or the input Line In. A chip switches the source on the cluster and nothing else.
  */
 @Composable
 private fun EmulationBrowser(
     player: EmulatedPlayer,
     store: EmulatorStore,
     link: ClusterLink,
+    usb: UsbState,
+    source: MusicSource,
     onHeadUnit: (HeadUnitProfile) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -327,19 +334,32 @@ private fun EmulationBrowser(
     }
 
     Column(modifier.fillMaxSize()) {
-        DeviceRow(headUnit, onDisc = ::playDisc, onDevice = { device ->
+        DeviceRow(source, headUnit.changerDisc, onDisc = ::playDisc, onDevice = { device ->
             when (device) {
+                // The disc and the changer are the profile of the head unit, as on its page: what is changed here is kept there
                 Device.CD -> {
                     if (headUnit.changer) profile { it.customized().copy(changer = false) }
                     player.open(emptyList())
+                    store.setMusic(MusicSource.CD)
                 }
-                Device.CHANGER -> playDisc(headUnit.changerDisc)
-                Device.USB, Device.IPOD -> {
-                    store.updateUsb { it.copy(source = if (device == Device.USB) UsbSource.USB else UsbSource.IPOD) }
-                    link.showTab(Destination.USB)
+                Device.CHANGER -> {
+                    playDisc(headUnit.changerDisc)
+                    store.setMusic(MusicSource.CHANGER)
                 }
+                // The module and the input are modes of their own; the page stays where it is
+                Device.USB, Device.IPOD, Device.LINE_IN -> store.setMusic(device.source)
             }
         })
+        if (source == MusicSource.USB || source == MusicSource.IPOD) {
+            // The line of the module's screen: the title as the cluster shows it on «AUX - USB» / «AUX - iPod»
+            LabeledField(
+                value = usb.text,
+                label = R.string.usb_text,
+                maxLength = 8,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                onChange = { text -> store.updateUsb { it.copy(text = text) } },
+            )
+        }
         PrimaryTabRow(selectedTabIndex = if (state.flat) 1 else 0) {
             Tab(
                 selected = !state.flat,
@@ -390,7 +410,10 @@ private fun EmulationBrowser(
         Text(
             text = when {
                 // On the screen of the changer the cluster shows the disc and no list: what is chosen here is chosen in the app only
-                headUnit.changer -> stringResource(R.string.mp3_device_hint_changer, headUnit.changerDisc)
+                source == MusicSource.CHANGER -> stringResource(R.string.mp3_device_hint_changer, headUnit.changerDisc)
+                // The input has no list on the cluster either
+                source == MusicSource.LINE_IN -> stringResource(R.string.mp3_device_hint_line_in)
+                source == MusicSource.USB || source == MusicSource.IPOD -> stringResource(R.string.mp3_device_hint_module)
                 lines.size > ClusterMessages.LIST_MAX -> stringResource(R.string.mp3_flat_limit, ClusterMessages.LIST_MAX - 1)
                 state.flat -> stringResource(R.string.mp3_flat_hint)
                 else -> stringResource(R.string.mp3_same_on_cluster)
@@ -480,10 +503,11 @@ private fun titleOf(line: BrowseLine, flat: Boolean): String = when (line) {
 
 /**
  * The devices of the page as chips in a row that scrolls sideways; under the changer — the discs of its
- * magazine, the one that plays marked. USB and iPod are the page USB: the chip opens it with the device chosen.
+ * magazine, the one that plays marked. A chip only switches the source on the cluster: the list under them is
+ * the same library for every device.
  */
 @Composable
-private fun DeviceRow(headUnit: HeadUnitProfile, onDevice: (Device) -> Unit, onDisc: (Int) -> Unit) {
+private fun DeviceRow(source: MusicSource, changerDisc: Int, onDevice: (Device) -> Unit, onDisc: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier
@@ -493,21 +517,15 @@ private fun DeviceRow(headUnit: HeadUnitProfile, onDevice: (Device) -> Unit, onD
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Device.entries.forEach { device ->
-                val selected = when (device) {
-                    Device.CD -> !headUnit.changer
-                    Device.CHANGER -> headUnit.changer
-                    // The page USB shows which of the two is chosen; here none is marked while the disc or the changer plays
-                    Device.USB, Device.IPOD -> false
-                }
                 FilterChip(
-                    selected = selected,
+                    selected = source == device.source,
                     onClick = { onDevice(device) },
                     label = { Text(stringResource(device.label)) },
                     modifier = Modifier.testTag(Mp3ScreenTags.DEVICE_PREFIX + device.name),
                 )
             }
         }
-        if (headUnit.changer) {
+        if (source == MusicSource.CHANGER) {
             Row(
                 Modifier
                     .fillMaxWidth()
@@ -517,7 +535,7 @@ private fun DeviceRow(headUnit: HeadUnitProfile, onDevice: (Device) -> Unit, onD
             ) {
                 DISCS.forEach { disc ->
                     FilterChip(
-                        selected = headUnit.changerDisc == disc,
+                        selected = changerDisc == disc,
                         onClick = { onDisc(disc) },
                         label = { Text(stringResource(R.string.mp3_disc, disc)) },
                         modifier = Modifier.testTag(Mp3ScreenTags.DISC_PREFIX + disc),

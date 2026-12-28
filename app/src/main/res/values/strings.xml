@@ -3,17 +3,14 @@
     <string name="app_name">MondeoConver+ Support</string>
 
     <string name="tab_off">OFF</string>
-    <string name="tab_mp3">MP3</string>
+    <string name="tab_mp3">Music</string>
     <string name="tab_radio">RADIO</string>
     <string name="tab_navigation">NAVIGATION</string>
     <string name="tab_volumes">VOLUMES</string>
-    <string name="tab_aux">AUX</string>
-    <string name="tab_usb">USB</string>
     <string name="tab_phone">ТЕЛЕФОН</string>
     <string name="tab_head_unit">МАГНИТОЛА</string>
 
     <string name="mode_off">Выключено</string>
-    <string name="mode_aux">AUX</string>
 
     <!-- Service notification and the status chip, see ConnectionState.describe -->
     <string name="status_not_configured">Подключение не настроено</string>
@@ -97,9 +94,10 @@
     <string name="mp3_no_player">Плеер не играет. Запустите музыку на устройстве — приборка покажет его очередь.</string>
     <string name="mp3_queue_empty">У этого плеера нет очереди</string>
     <string name="mp3_device_cd">CD</string>
-    <string name="mp3_device_changer">CD changer</string>
+    <string name="mp3_device_changer">Changer</string>
     <string name="mp3_device_usb">USB</string>
     <string name="mp3_device_ipod">iPod</string>
+    <string name="mp3_device_line_in">Line In</string>
     <string name="mp3_disc">CD%1$d</string>
     <string name="mp3_device_hint_changer">Чейнджер: на приборе — экран «Устр. Смены CD %1$d», списка на нём нет, папки и файлы выбираются здесь. Диск — папка в корне с тем же номером</string>
     <plurals name="mp3_tracks">
@@ -162,7 +160,8 @@
     <string name="phone_calls_outgoing">Исх. звон.</string>
     <string name="phone_calls_missed">Пропущ. вызовы</string>
     <string name="phone_calls_none">Строк нет</string>
-    <string name="usb_intro">Приборка показывает экран модуля USB, iPod или Bluetooth; название трека идёт строкой 1E9</string>
+    <string name="mp3_device_hint_line_in">Line In: на приборе экран «AUX - Line In» без списка, папки и файлы выбираются здесь</string>
+    <string name="mp3_device_hint_module">USB и iPod: на приборе экран модуля и его список «AUX - iPod» — «вправо» на папке открывает её, OK на треке включает его; «влево» из вложенного списка приборка не сообщает — если после него открылась не та папка, нажмите OK и откройте список заново</string>
     <string name="usb_text">Название трека</string>
     <string name="console_command">Команда адаптеру</string>
     <string name="console_send">Отправить</string>

@@ -2,11 +2,11 @@ package ru.mondeosonycan.adg.protocol
 
 /** The ids the cluster speaks to the head unit with (the transmit table of its firmware, docs/ai-agents/cluster-fw/07). */
 internal object ClusterIds {
-    /** AUX/USB/Bluetooth module request. */
+    /** The request of the list of the AUX/USB/Bluetooth module. */
     const val AUX_REQUEST = 0x1FC
 
-    /** Phone HMI request. */
-    const val PHONE_REQUEST = 0x1FB
+    /** The choice of a line in that list: the same frame with the id of the line (on the stand, 2026-12-28; once taken for a phone request). */
+    const val AUX_SELECT = 0x1FB
     const val MODULE_7E8 = 0x1FA
 
     /** SD card: a request of one entry by its index. */
@@ -31,7 +31,7 @@ internal object ClusterIds {
     const val PHONE_MODULE = 0x4CE
 
     val all: Set<Int> = setOf(
-        AUX_REQUEST, PHONE_REQUEST, MODULE_7E8, SD_REQUEST, MODULE_7E0,
+        AUX_REQUEST, AUX_SELECT, MODULE_7E8, SD_REQUEST, MODULE_7E0,
         LIST, SOURCE, STATIONS, HIGHLIGHT, PHONE, STATIONS_CMD8, PHONE_MODULE,
     )
 }
@@ -107,13 +107,28 @@ internal sealed interface ClusterEvent {
     data class Phone(override val frame: ClusterFrame) : ClusterEvent
 
     /**
-     * The cluster asks the USB module for its list — the page «AUX - iPod» that opens on the line «iPod» of
-     * «Дополнит. входа» (on the stand, 2026-12-28). The frame carries the ask: three words, the number of the
-     * first entry [first] and two bytes; this list asks with zeros and the first entry 1, the same frame every
-     * time. The first answer gives six entries and every next one the entry after the last one taken, first:
-     * the frame does not say which one it wants, so the app counts them.
+     * The cluster asks the USB module for a list — the page «AUX - iPod» that opens on the line «iPod» of
+     * «Дополнит. входа» (on the stand, 2026-12-28). The frame carries the ask in the layout of 0x1FC: the words
+     * [path1] and [path2] (bytes 0…3), the word [path3] (byte 5 and bits 0…1 of byte 4), [count] in bits 2…6 of
+     * byte 4 and the number [entry] in bytes 6…7. With [count] = 0 it asks the top of the list —
+     * when the page opens, after «влево» and after a choice; with [count] = n it asks for the line n of the list
+     * it shows («вправо» on the line): its content is shown as the next list. The words are the module's path from
+     * 2E9, zero without it; the answer repeats them and [count], see `ClusterMessages.moduleList`.
      */
-    data class ModuleListRequest(val first: Int, override val frame: ClusterFrame) : ClusterEvent
+    data class ModuleListRequest(
+        val entry: Int,
+        val path1: Int,
+        val path2: Int,
+        val path3: Int,
+        val count: Int,
+        override val frame: ClusterFrame,
+    ) : ClusterEvent {
+        /** What the answer repeats in bytes 8…9: the third word above the count, as the cluster compares them. */
+        val echo: Int get() = path3 shl 5 or (count and 0x1F)
+    }
+
+    /** OK on a line of the list of the module: the frame 0x1FB with the [id] the app gave the line in its answer. */
+    data class ModuleSelect(val id: Int, override val frame: ClusterFrame) : ClusterEvent
 
     /** A frame nothing is done for yet; it is still shown in the log. */
     data class Other(override val frame: ClusterFrame) : ClusterEvent
@@ -177,10 +192,22 @@ internal fun ClusterFrame.decode(): ClusterEvent = when (id) {
     }
     ClusterIds.PHONE_MODULE -> ClusterEvent.Phone(this)
     // The list of the USB module: the three words of the ask are zero, and the number of the first entry stands in bytes 6 and 7
-    ClusterIds.AUX_REQUEST -> if (word(0, 1) == 0 && word(2, 3) == 0 && this[5] == 0 && this[4] and 3 == 0 && word(6, 7) != 0) {
-        ClusterEvent.ModuleListRequest(first = word(6, 7), frame = this)
-    } else {
-        ClusterEvent.Other(this)
+    ClusterIds.AUX_REQUEST, ClusterIds.AUX_SELECT -> {
+        // The ask of the module's list: the words are read back as (high byte × 257 + low byte), so only values below 256 repeat
+        val entry = word(6, 7)
+        val path1 = word(0, 1)
+        val path2 = word(2, 3)
+        val path3 = this[5] or (this[4] and 3 shl 8)
+        val count = (this[4] shr 2) and 0x1F
+        if (entry != 0 && this[4] and 0x80 == 0 && path1 < 256 && path2 < 256 && path3 < 2048) {
+            if (id == ClusterIds.AUX_REQUEST) {
+                ClusterEvent.ModuleListRequest(entry, path1, path2, path3, count, this)
+            } else {
+                ClusterEvent.ModuleSelect(entry, this)
+            }
+        } else {
+            ClusterEvent.Other(this)
+        }
     }
     else -> ClusterEvent.Other(this)
 }
@@ -240,7 +267,8 @@ internal fun ClusterEvent.describe(): String = when (this) {
         0x3 -> "Телефон: подтверждение потока приборки — можно слать дальше"
         else -> "Телефон: сообщение, ${frame[0]} байт"
     }
-    is ClusterEvent.ModuleListRequest -> "Запрос списка модуля USB: блок с записи №$first"
+    is ClusterEvent.ModuleListRequest -> if (count == 0) "Запрос списка модуля USB: начало" else "Запрос списка модуля USB: строка $count"
+    is ClusterEvent.ModuleSelect -> "Выбрана строка модуля USB: id=$id"
     is ClusterEvent.Other -> when (frame.id) {
         ClusterIds.STATIONS_CMD8 -> "Команда 8 списка станций: ${frame.bits(0, 4, 7)}, индекс ${frame[1]}, аргумент ${frame.bits(2, 3, 7)}"
         ClusterIds.SD_REQUEST -> "Запрос SD-карты"

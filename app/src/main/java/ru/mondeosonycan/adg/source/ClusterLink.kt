@@ -29,6 +29,7 @@ import ru.mondeosonycan.adg.protocol.Destination
 import ru.mondeosonycan.adg.protocol.EmulatorState
 import ru.mondeosonycan.adg.protocol.EmulatorStore
 import ru.mondeosonycan.adg.protocol.Mode
+import ru.mondeosonycan.adg.protocol.MusicSource
 import ru.mondeosonycan.adg.protocol.NavigationState
 import ru.mondeosonycan.adg.protocol.RadioBand
 import ru.mondeosonycan.adg.protocol.RadioState
@@ -256,11 +257,20 @@ class ClusterLink(
     /** The title went to the cluster at this moment: the list screen it opens now is the app's own doing. */
     private var titleAt = 0L
 
-    /** The entry of the list of the USB module the cluster asks for next, counted from 1; the frame of its ask does not say which one. */
-    private var moduleNext = 1
+    /**
+     * Where the cluster is in the list of the USB module: the folder of the library and the first entry of its page in
+     * it. The cluster asks the top of the list when the page opens and after OK, and the line n of what it shows on
+     * «вправо» — it does not say which folder that is, so the app keeps the way there. «Влево» from a nested list
+     * it does not tell at all (it shows its cached copy of the list above), so the place is what the app believes,
+     * and [answerModuleList] corrects it from the line asked for.
+     */
+    private var modulePlace = ModulePlace.TOP
 
-    /** When the cluster asked for the list of the USB module the last time: a list opened again begins afresh. */
-    private var moduleAskedAt = 0L
+    /** A line was chosen with OK: the cluster asks the top of the list again although its page is closed — the app does not follow that ask. */
+    private var moduleAfterChoice = false
+
+    /** When the line was chosen: the ask that follows comes at once, and a later one is the page opened again. */
+    private var moduleAfterChoiceAt = 0L
 
     /** The messages of the cluster to the phone module on 0x4CE, see [ClusterEvent.Phone]. */
     private val phoneChannel = IsotpReceiver()
@@ -315,11 +325,17 @@ class ClusterLink(
         scope.launch {
             store.state.map { it.mode }.distinctUntilChanged().drop(1).collect { mode ->
                 modeChangedAt = now()
-                modeChangedFrom = Destination.entries.firstOrNull { it.mode == lastMode }
+                modeChangedFrom = Destination.of(lastMode)
                 Log.d(TAG, "режим → $mode (был $lastMode, страница ${modeChangedFrom})")
                 lastMode = mode
                 // The media page of the cluster starts afresh: it gets to know the list of the player
                 if (mode == Mode.CD_MP3 || mode == Mode.BT_MUSIC) showList()
+                // The list of the USB module: an ask the cluster got no answer to (the app was on another page) it
+                // holds until the module speaks — the module says it is here, and the cluster asks again
+                if (mode == Mode.USB) scope.launch {
+                    delay(MODULE_WAKE_MS)
+                    transmit(ClusterMessages.moduleAlive(), "Модуль USB: «жив» — приборка повторяет задержанный запрос", ClusterMessages.MODULE_ID)
+                }
             }
         }
         scope.launch {
@@ -335,7 +351,23 @@ class ClusterLink(
         }
     }
 
-    /** A line the adapter sent. Everything but the frames of the cluster is left out: its ping, errors. */
+    /**
+     * A page of the list of the USB module the cluster is on: the folder of the library and the first entry of its
+     * page in it; [TOP] is the first page of the root, the list the page opens with.
+     */
+    private data class ModulePlace(val path: List<Int>, val offset: Int) {
+        /** The first page of the root: no list is above it. */
+        val isTop: Boolean get() = path.isEmpty() && offset == 0
+
+        /** The list the cluster shows after «влево» from this one: the page before, or the first page of the folder above. */
+        fun up(): ModulePlace = if (offset > 0) copy(offset = maxOf(0, offset - MODULE_PAGE)) else ModulePlace(path.dropLast(1), 0)
+
+        companion object {
+            val TOP = ModulePlace(emptyList(), 0)
+        }
+    }
+
+/** A line the adapter sent. Everything but the frames of the cluster is left out: its ping, errors. */
     suspend fun onLine(line: String) {
         when {
             // Protocol v2: the adapter collected a whole message of the cluster (0x4CE) and answered its flow control itself
@@ -389,7 +421,9 @@ class ClusterLink(
                 // «USB», F «iPod» (on the stand, 2026-12-27); the cluster stays where it is until the head unit
                 // shows the screen of the input
                 event.source == ClusterEvent.Source.INPUTS -> when (event.type) {
-                    ClusterEvent.Source.INPUT_LINE_IN -> askTab(Destination.AUX)
+                    // An input named in the menu is a source of the page «Music»: the cluster is put on its screen and the
+                    // page shows it as its device; the page itself is the one already shown when the user works the menu
+                    ClusterEvent.Source.INPUT_LINE_IN -> { store.setMusic(MusicSource.LINE_IN); askTab(Destination.MP3) }
                     ClusterEvent.Source.INPUT_USB -> openUsb(UsbSource.USB)
                     ClusterEvent.Source.INPUT_IPOD -> openUsb(UsbSource.IPOD)
                     else -> {}
@@ -413,7 +447,8 @@ class ClusterLink(
             is ClusterEvent.Stations -> scope.launch { answerStations(event) }
             // The list of the USB module is the module's own: it is answered while the app is that module (the USB tab),
             // not from the OFF page or another source
-            is ClusterEvent.ModuleListRequest -> if (store.state.value.mode == Mode.USB) scope.launch { answerModuleList() }
+            is ClusterEvent.ModuleListRequest -> if (store.state.value.mode == Mode.USB) scope.launch { answerModuleList(event) }
+            is ClusterEvent.ModuleSelect -> if (store.state.value.mode == Mode.USB) onModuleSelect(event)
             else -> {}
         }
         if (emulationOn.value) {
@@ -697,6 +732,8 @@ class ClusterLink(
      */
     private suspend fun announce(listId: Int = current.id) {
         if (!emulationOn.value || !isConnected.value) return
+        // The title is the list of the disc; the module and the input are asked for in their own way, see `answerModuleList`
+        if (store.state.value.mode != Mode.CD_MP3 && store.state.value.mode != Mode.BT_MUSIC) return
         // The texts of the emulator were kept back while the app was walked: they go with the list
         player.sync()
         transmit(ClusterMessages.title(current.id, levels.dropLast(1).map { it.id }), "Заголовок списка")
@@ -795,26 +832,85 @@ class ClusterLink(
 
     /**
      * The request of the cluster for the list of the USB module, the page «AUX - iPod» of its menu «Дополнит.
-     * входа» (on the stand, 2026-12-28). The list is the root of the library — its folders, then its tracks —,
-     * shown only: OK on a line closes the page without a word to the module. The frame of the ask is the same
-     * for every entry, so the app counts them: the first answer gives six entries, and every next one must
-     * begin with the entry after the last one the cluster took — it loads the rest of the list one entry at a
-     * time, right after the answer, until it has them all. A list opened again begins afresh: the asks within
-     * one list follow each other within a second, and the page has to be closed and opened again in between.
+     * входа» (on the stand, 2026-12-28). The list is the library as the page «Music» shows it: the top of it is
+     * asked for when the page opens and after OK, and «вправо» on a line asks for that line with its number — what
+     * is answered is shown as the next list: the content of a folder or the next page of a long one. OK on a line
+     * sends its number back, see [onModuleSelect]. The ask does not say which folder is meant, and «влево» from a
+     * nested list is not told to the module at all: the cluster shows its cached copy of the list above, and the
+     * app still believes it is in the nested one. So the line asked for is looked for from the app's place upwards:
+     * a folder or «Ещё» there is opened, and a track, or no such line, means the cluster is higher — the list the
+     * user sees is above the one the app keeps — so the way up is walked one list at a time until the line is one
+     * to open; the top is the limit, where a track opens nothing and the list is shown again. The page of the app
+     * follows the folder that was opened, as it does in the list of the disc.
+     *
+     * Every page holds at most six lines — the cluster takes six and gives every answer's first line the number
+     * 1, so a longer list would have lines the choice could not tell apart; a longer one ends with the line
+     * «Ещё» that asks for the next page. The answer repeats the words of the ask and the number of the line
+     * it asked for, or the cluster drops it.
      */
-    private suspend fun answerModuleList() {
-        val time = now()
-        if (time - moduleAskedAt > MODULE_SESSION_GAP_MS) moduleNext = 1
-        moduleAskedAt = time
-        val names = player.linesAt(emptyList()).map(::name).ifEmpty { listOf(EMPTY_LIST) }
-        val first = moduleNext.coerceIn(1, names.size)
-        val end = minOf(first + ClusterMessages.VISIBLE_MAX, names.size + 1)
+    private suspend fun answerModuleList(request: ClusterEvent.ModuleListRequest) {
+        if (request.count == 0) {
+            // The top of the list: the page opened — or the ask that follows a choice, which the app does not
+            // follow: the page of the app stays where the chosen track is
+            val afterChoice = moduleAfterChoice && now() - moduleAfterChoiceAt <= MODULE_CHOICE_SETTLE_MS
+            modulePlace = ModulePlace.TOP
+            if (!afterChoice) openOnApp(emptyList())
+            moduleAfterChoice = false
+        } else {
+            var place = modulePlace
+            var entry = moduleRows(place).getOrNull(request.count - 1)
+            while (!place.isTop && (entry == null || entry.second is BrowseLine.Track)) {
+                place = place.up()
+                entry = moduleRows(place).getOrNull(request.count - 1)
+            }
+            val line = entry?.second
+            modulePlace = when {
+                line is BrowseLine.SubFolder -> ModulePlace(line.path, 0).also { openOnApp(line.path) }
+                // «Ещё» — the next page of the list; without the emulation the lines are the monitor's and open nothing
+                entry != null && line == null && emulationOn.value -> place.copy(offset = place.offset + MODULE_PAGE)
+                // A track of the top, or no such line: nothing opens, the list is shown again
+                else -> place
+            }
+        }
+        val rows = moduleRows(modulePlace)
         transmit(
-            ClusterMessages.moduleList(names.size, names.subList(first - 1, end - 1)),
-            "Список модуля USB: записи $first…${end - 1} из ${names.size}",
+            ClusterMessages.moduleList(rows.size, rows.map { it.first }, request.path1, request.path2, request.echo),
+            "Список модуля USB: ${if (modulePlace.isTop) "начало" else "строка ${request.count}"}, ${rows.size} записей",
             ClusterMessages.MODULE_ID,
         )
-        moduleNext = if (first == 1) ClusterMessages.VISIBLE_MAX + 1 else first + 1
+    }
+
+    /** The lines of the page the cluster is on with the entries they stand for: the folder from [ModulePlace.offset], or «Ещё» for the rest. */
+    private fun moduleRows(place: ModulePlace): List<Pair<String, BrowseLine?>> {
+        if (!emulationOn.value) {
+            return monitor?.lines().orEmpty().filterNot { it.isBlank() }.map { it to null }.ifEmpty { listOf(EMPTY_LIST to null) }
+        }
+        val entries = player.linesAt(place.path).filterNot { it is BrowseLine.Up }.drop(place.offset)
+        return if (entries.size <= ClusterMessages.VISIBLE_MAX) entries.map { name(it) to it }
+        else entries.take(MODULE_PAGE).map { name(it) to it } + (MODULE_MORE to null)
+    }
+
+    /**
+     * OK on a line of the list of the module: the frame 0x1FB with the number of the line — its place in the list
+     * the cluster shows, whatever number the app gave the record. A track is played, as OK on a track in the list
+     * of the disc; a folder is not opened — «вправо» does that on the cluster, and the page of the cluster closes on
+     * OK anyway. The line is taken from the list the app believes the cluster is on; after «влево», which is not
+     * told, that may be another list, and the choice is wrong once — the cluster asks for the top of the list again
+     * after OK, and the app is back at the root.
+     */
+    private fun onModuleSelect(event: ClusterEvent.ModuleSelect) {
+        moduleAfterChoice = true
+        moduleAfterChoiceAt = now()
+        val line = moduleRows(modulePlace).getOrNull(event.id - 1)?.second as? BrowseLine.Track ?: return
+        if (emulationOn.value) player.choose(line, byCluster = true)
+    }
+
+    /** The cluster walked into a folder: the page of the app shows it too, and the list of the disc is not told of it. */
+    private fun openOnApp(path: List<Int>) {
+        if (!emulationOn.value) return
+        clusterOpenedAt = now()
+        cancelSync()
+        player.open(path)
     }
 
     /** OK in the menu «Навигация» of the cluster, pressed on its keys: the guidance is cancelled, or the navigator is asked for a route. */
@@ -885,10 +981,10 @@ class ClusterLink(
         }
     }
 
-    /** The page USB is opened in the app with the [source] the cluster asked for: its screen is the frame of the function in 1E6 of that source. */
+    /** The cluster named the USB or the iPod: it is put on that screen, and the page «Music» shows it as its device. */
     private fun openUsb(source: UsbSource) {
-        store.updateUsb { it.copy(source = source) }
-        askTab(Destination.USB)
+        store.setMusic(if (source == UsbSource.IPOD) MusicSource.IPOD else MusicSource.USB)
+        askTab(Destination.MP3)
     }
 
     /**
@@ -1018,8 +1114,17 @@ class ClusterLink(
         /** How long after the title the list request of the cluster is the app's own doing. */
         private const val TITLE_SETTLE_MS = 3_000L
 
-        /** A silence this long between two asks for the list of the USB module means the list was closed and opened again. */
-        private const val MODULE_SESSION_GAP_MS = 3_000L
+        /** How many entries a page of the list of the module holds before the line «Ещё»: the cluster takes six lines at the most. */
+        private const val MODULE_PAGE = ClusterMessages.VISIBLE_MAX - 1
+
+        /** How long after OK the ask for the top of the list of the module is the one that follows the choice; later the page was opened again. */
+        private const val MODULE_CHOICE_SETTLE_MS = 3_000L
+
+        /** How long after the app became the USB module the cluster is told the module is here: it follows the new function first. */
+        private const val MODULE_WAKE_MS = 1_000L
+
+        /** The line that leads to the next page of a long list of the module: no dots — the cluster's font has no ellipsis, and the answer with three of them was rejected on the stand (2026-12-28 20:11). */
+        private const val MODULE_MORE = "Ещё"
 
         private const val TAB_BUFFER = 4
 

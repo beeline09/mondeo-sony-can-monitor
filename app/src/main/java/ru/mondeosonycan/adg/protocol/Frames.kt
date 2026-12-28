@@ -170,8 +170,15 @@ internal object Frames {
         cyclic(0x50F, 1_000, 0x11, 0x02, 0x08, 0xE9, 0x00, 0x0D, 0x01, 0x42),
     )
 
-    /** The frames of the screen of a USB, iPod or Bluetooth module; the ids they may be kept under, to take them away again. */
-    fun source(source: UsbSource): List<String> = if (source == UsbSource.IPOD) listOf(ipodFunction()) else moduleFrames()
+    /**
+     * The frames of the screen of a USB, iPod or Bluetooth module. The iPod is the same module with the
+     * function of the iPod in 1E6: its list «AUX - iPod» opens from the module's state in 4DC and 2E5 exactly as
+     * the USB one (on the stand, 2026-12-28), so it needs every frame of the module and not the function alone.
+     */
+    fun source(source: UsbSource): List<String> = when (source) {
+        UsbSource.IPOD -> moduleFrames().map { if (it == usbFunction()) ipodFunction() else it }
+        else -> moduleFrames()
+    }
 
     val SOURCE_IDS = listOf(0x1E6, 0x4DC, 0x1E7, 0x2E7, 0x2E5, 0x50F)
 

@@ -35,8 +35,6 @@ import ru.mondeosonycan.adg.protocol.HeadUnitProfile
 import ru.mondeosonycan.adg.protocol.PhoneCall
 import ru.mondeosonycan.adg.protocol.PhoneEntry
 import ru.mondeosonycan.adg.protocol.PhoneState
-import ru.mondeosonycan.adg.protocol.UsbSource
-import ru.mondeosonycan.adg.protocol.UsbState
 
 private val PRESETS = listOf(
     HeadUnitPreset.SONY to R.string.hu_sony,
@@ -246,34 +244,5 @@ private fun PhoneBook(book: List<PhoneEntry>, store: EmulatorStore) {
                 Text(stringResource(R.string.phone_book_add), modifier = Modifier.padding(start = 8.dp))
             }
         }
-    }
-}
-
-/** The screen of a USB, iPod or Bluetooth module on the cluster. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-fun UsbScreen(usb: UsbState, store: EmulatorStore, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
-        Text(stringResource(R.string.usb_intro), style = MaterialTheme.typography.bodySmall)
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(top = 12.dp),
-        ) {
-            UsbSource.entries.forEach { source ->
-                FilterChip(
-                    selected = usb.source == source,
-                    onClick = { store.updateUsb { it.copy(source = source) } },
-                    label = { Text(source.label) },
-                )
-            }
-        }
-        LabeledField(
-            value = usb.text,
-            label = R.string.usb_text,
-            maxLength = 8,
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            onChange = { text -> store.updateUsb { it.copy(text = text) } },
-        )
     }
 }

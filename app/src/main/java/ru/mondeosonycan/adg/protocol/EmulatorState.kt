@@ -112,6 +112,18 @@ enum class UsbSource(val label: String) {
 
 data class UsbState(val source: UsbSource = UsbSource.USB, val text: String = "")
 
+/** The source of the page «Music» the state shows: what the mode is, with the changer of the profile and the source of the module. */
+val EmulatorState.musicSource: MusicSource
+    get() = when (mode) {
+        Mode.CD_MP3, Mode.BT_MUSIC -> if (headUnit.changer) MusicSource.CHANGER else MusicSource.CD
+        Mode.USB -> if (usb.source == UsbSource.IPOD) MusicSource.IPOD else MusicSource.USB
+        Mode.AUX -> MusicSource.LINE_IN
+        else -> music
+    }
+
+private val MusicSource.usbSource: UsbSource
+    get() = if (this == MusicSource.IPOD) UsbSource.IPOD else UsbSource.USB
+
 data class Mp3State(
     val folderName: String = "",
     val fileName: String = "",
@@ -298,6 +310,10 @@ data class EmulatorState(
     val headUnit: HeadUnitProfile = HeadUnitProfile(),
     val phone: PhoneState = PhoneState(),
     val usb: UsbState = UsbState(),
+
+    /** The source of music the page «Music» shows on the cluster; the library is the same for all of them. */
+    val music: MusicSource = MusicSource.CD,
+
     /** Whether the main menu of the cluster is asked for, to see what it holds with this head unit. */
     val menuOnCluster: Boolean = false,
 )
@@ -309,6 +325,22 @@ class EmulatorStore {
     val state: StateFlow<EmulatorState> = _state.asStateFlow()
 
     fun setMode(mode: Mode) = _state.update { it.copy(mode = mode) }
+
+    /**
+     * The source of music the page «Music» shows: the cluster is put in the mode of the source at once. The USB
+     * and the iPod are one mode with a source of their own; the changer is the disc mode with the changer of the
+     * profile, which the page switches itself.
+     */
+    fun setMusic(source: MusicSource) = _state.update { state ->
+        state.copy(
+            music = source,
+            mode = source.mode,
+            usb = if (source == MusicSource.USB || source == MusicSource.IPOD) state.usb.copy(source = source.usbSource) else state.usb,
+        )
+    }
+
+    /** The page «Music» is selected again: the cluster goes back to the source chosen on it. */
+    fun applyMusic() = setMode(state.value.music.mode)
 
     fun updateMp3(transform: (Mp3State) -> Mp3State) =
         _state.update { it.copy(mp3 = transform(it.mp3)) }

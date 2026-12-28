@@ -73,6 +73,7 @@ import ru.mondeosonycan.adg.protocol.EmulatorStore
 import ru.mondeosonycan.adg.protocol.HeadUnitProfile
 import ru.mondeosonycan.adg.protocol.VolumeChannel
 import ru.mondeosonycan.adg.protocol.Mode
+import ru.mondeosonycan.adg.protocol.musicSource
 import ru.mondeosonycan.adg.settings.Mp3Mode
 import ru.mondeosonycan.adg.source.ClusterLink
 import ru.mondeosonycan.adg.source.EmulatedPlayer
@@ -93,15 +94,13 @@ internal object MainScreenTags {
 /** Something the app needs but is missing, like a permission, with the way to get it. */
 class PermissionHint(@StringRes val text: Int, @StringRes val actionLabel: Int, val action: () -> Unit)
 
-/** The tabs in the order of [Destination]. A page that chooses what the cluster shows carries its mode; the settings pages and the console leave it as it is. */
+/** The tabs in the order of [Destination]. A page that chooses what the cluster shows carries its mode; the page «Music» has the sources of [MusicSource] in it and returns to the one chosen; the settings pages and the console leave the mode as it is. */
 private val tabs = listOf(
     Tab(Destination.OFF, R.string.tab_off, R.drawable.ic_baseline_power_settings_new_24),
     Tab(Destination.MP3, R.string.tab_mp3, R.drawable.ic_baseline_music_note_24),
     Tab(Destination.RADIO, R.string.tab_radio, R.drawable.ic_baseline_radio_24),
     Tab(Destination.NAVIGATION, R.string.tab_navigation, R.drawable.ic_baseline_navigation_24),
     Tab(Destination.VOLUMES, R.string.tab_volumes, R.drawable.ic_volume_up_black_24dp),
-    Tab(Destination.AUX, R.string.tab_aux, R.drawable.ic_input_black_24dp),
-    Tab(Destination.USB, R.string.tab_usb, R.drawable.ic_baseline_usb_24),
     Tab(Destination.PHONE, R.string.tab_phone, R.drawable.ic_baseline_phone_24),
     Tab(Destination.HEAD_UNIT, R.string.tab_head_unit, R.drawable.ic_baseline_head_unit_24),
     Tab(Destination.CONSOLE, R.string.tab_console, R.drawable.ic_baseline_receipt_long_24),
@@ -161,7 +160,8 @@ fun MainScreen(
     // Selecting a destination, by a tap or by a swipe, is what switches the mode of the cluster
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
-            tabs[page].mode?.let(store::setMode)
+            // «Music» goes back to the source chosen on it — the disc, the changer, the USB, the iPod or the input
+            if (tabs[page].destination == Destination.MP3) store.applyMusic() else tabs[page].mode?.let(store::setMode)
             // The page of the navigation starts the guidance, as it did in the original app: with the guidance
             // off the page would show nothing on the cluster until the switch is found
             if (tabs[page].destination == Destination.NAVIGATION && !store.state.value.navigation.started) {
@@ -275,7 +275,7 @@ fun MainScreen(
                         val content = Modifier.widthIn(max = CONTENT_MAX_WIDTH)
                         when (page) {
                             0 -> StatusScreen(R.string.mode_off, content)
-                            1 -> Mp3Screen(state.mp3, store, player, link, mp3Mode, onMp3Mode, onHeadUnitChange(store, onHeadUnit), content)
+                            1 -> Mp3Screen(state.mp3, state.usb, state.musicSource, store, player, link, mp3Mode, onMp3Mode, onHeadUnitChange(store, onHeadUnit), content)
                             2 -> RadioScreen(state, store, content)
                             3 -> NavigationScreen(state.navigation, store, content)
                             4 -> VolumesScreen(
@@ -286,10 +286,8 @@ fun MainScreen(
                                 onStream,
                                 content,
                             )
-                            5 -> StatusScreen(R.string.mode_aux, content)
-                            6 -> UsbScreen(state.usb, store, content)
-                            7 -> PhoneScreen(state.phone, store, content)
-                            8 -> HeadUnitScreen(
+                            5 -> PhoneScreen(state.phone, store, content)
+                            6 -> HeadUnitScreen(
                                 state.headUnit,
                                 state.menuOnCluster,
                                 onHeadUnitChange(store, onHeadUnit),
