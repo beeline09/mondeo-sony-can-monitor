@@ -42,7 +42,9 @@ Ghidra из `out/decomp.c`, `DAT_xxxxxxxx` — литералы/данные. О
 Эти главы — база знаний для ИИ-агентов: здесь есть имена функций и адреса. Для людей те же факты без них изложены на сайте
 <https://beeline09.github.io/convers_plus/>; приложение и симулятор ссылаются сюда как на `docs/ai-agents/cluster-fw/`.
 Скрипты разбора — в [`tools/`](tools/) (описание и порядок воспроизведения — в главе 01); образы прошивки, проект Ghidra,
-декомпилят и декодированные картинки (`png/`, `png_all/`, `png_arrows/`, `sheets/`) — собственность Ford, в репозиторий не входят.
+декомпилят, декодированные картинки (`png/`, `png_all/`, `png_arrows/`, `sheets/` — лежат в этом каталоге, git-ignored;
+восстанавливаются `tools/bitmaps.py export`, гл. 20) и таблица текстов всех языков (`strings/texts-all-locales.md`,
+git-ignored; собирается `tools/texts.py table`, гл. 17) — собственность Ford, в репозиторий не входят.
 
 Файлы `gen-*.md` генерируются скриптами (`tools/mkdoc.py`, `tools/dataflash_strings.py`, `tools/msgcentre/evmsg.py` +
 `q5table.py`) — править их руками не надо.
