@@ -1,0 +1,128 @@
+Код	Заголовок	EN	DE	IT	FR	ES	TR	RU	NL	PL	SV	PT	Адрес EN
+BA-01	AUX - USB	Loading Data	Lade Daten	Loading Data	Chargem. données	Cargando datos	Yükleme verileri	3агаузка данных 	Laden gegevens	Wczyt. danych 	Laddar data 	A carreg. dados 	30000F86CE
+BA-02	AUX - USB	Read error	Lesefehler	Errre lettura 	Erreur de lecture	Error al leer 	Okuma hatası	Ошибка чтения 	Leesfout		Läsningsfel 	Erro de leitura 	30000F8712
+BA-03	AUX - USB												
+BA-04	AUX - USB	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	30000F8786
+BA-05	AUX - USB	Seeking...	Seeking...	Cerca...	Recherche...	Buscando... 	Arıyor... 	Поиск...	Zoeken... 	Wyszukiwanie... 	Söker...	à procura...	30000F87C6
+BA-06	AUX - USB	Scan	Scan	Scansione 	Balayage	Explorar	Tara	Поиск 	Scan	Skanowanie	Skanna	Procurar	30000F880A
+BA-07	AUX - USB	Disconnected	Getrennt	Disconnesso 	Déconnecté	Desconectado	Bağlı değil 	Разъединен	Niet aangesloten		Frånkopplad 	Desconect 	30000F8846
+BA-08	AUX - USB	Initialising... 	Initialisiere...	Inizializzazione... 	Etablissement de la 	Inicializada	Bağlantıyı	Инициализация 	Initialiseren 	Inicjalizacja 	Initiering	A inicializar 	30000F888A
+BA-09	AUX - USB	Blocked 	Blockiert 	Bloccato	Bloqué	Bloqueado 	Engellendi	Блокиаован	Geblokk.	Zablokowany 	Blockerad 	Bloqueado 	30000F88D2
+BA-10	AUX - USB	No files	Keine Dateien 	Assenza dati	Aucune données	No hay archivos 	Cihazda dosya 	Нет файлов	Geen bestanden	Brak	Inga filer	Nao existem 	30000F8912
+BA-11	AUX - USB	No tracks 	Keine Titel 	Assenza tracce	Aucun titre 	No hay pistas 	Cihazda hic bir 	Нет дорожек 	Geen nummers	Brak	Inga spaar	Nao existem faixas	30000F8952
+BA-12	AUX - USB	Not supported 	Nicht unterstützt 	Non supp. 	Non accepté 	No soportado	Desteklenmedi 	He поддерж. 	Niet onderst. 	Nieobsługiw.	Stöds inte	Funç. desc. 	30000F8996
+BA-13	AUX - USB	Invalid file	Ungültige Datei 	File non valido 	Fichier non valable 	Archivo no válido 	Geçersiz dosya	Неверный файл 	Ongeldig bestand	Nieczytelny plik	Ogiltig fil 	Form. Incorrecto	30000F89DE
+BB-01	USB	No files	Keine Dateien 	Assenza dati	Aucune données	No hay archivos 	Cihazda dosya 	Нет файлов	Geen bestanden	Brak	Inga filer	Nao existem 	30000FADE8
+BB-02	USB	No tracks 	Keine Titel 	Assenza tracce	Aucun titre 	No hay pistas 	Cihazda hic bir 	Нет доаожек 	Geen nummers	Brak	Inga spaar	Nao existem faixas	30000FAE24
+BB-03	USB	Not supported 	Nicht unterstützt 	Non supp. 	Non accepté 	No soportado	Desteklenmedi 	He поддерж. 	Niet onderst. 	Nieobsługiw.	Stöds inte	Funç. desc. 	30000FAE60
+BB-04	USB	Invalid file	Ungültige Datei 	File non valido 	Fichier non valable 	Archivo no válido 	Geçersiz dosya	Невеаный файл 	Ongeldig bestand	Nieczytelny plik	Ogiltig fil 	Form. Incorrecto	30000FAEA0
+BBp-01	USB	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	30000FAC20
+BBp-02	USB	Seek... 	Seek... 	Cerca...	Recherche 	Busca...	Ara...	Поиск...	Zoek... 	Szuka...	Sök...	procura...	30000FAC5C
+BBp-03	USB	Scan	Scan	Scansione 	Balayage	Explorar	Tara	Поиск 	Scan	Skanow. 	Skanna	Procurar	30000FAC98
+BBp-04	USB												
+BBp-05	USB	Disconn.	Getrennt	Disconn.	Déconn. 	Desconect.	Bağlı değil 	Разъедин. 	N. aangesl. 	Rozł. 	Frånk.	Desconect 	30000FACF8
+BBp-06	USB	Initialising..	Initialisiere 	Inizializzaz. 	Initialise	Inicializ.	Başlatılıyor. 	Инициал.	Initialis.	Inicjal.	Init... 	A inicializar 	30000FAD34
+BBp-07	USB	Blocked 	Blockiert 	Bloccato	Bloqué	Bloqueado 	Engellendi	Блокиаован	Geblokk.	Zablokowany 	Blockerad 	Bloqueado 	30000FAD74
+BBp-08	USB	Error 	Fehler	Errore	Erreur	Error 	Hata	Ошибка	Fout		Fel 	Erro	30000FADB0
+BE-01	AUX - BT Audio	Read error 	Lesefehler 	Errre lettura	Erreur de lecture	Error al leer	Okuma hatası 	Ошибка чтения	Leesfout 		Läsn.fel 	Erro de leitura	30000FCAD7
+BE-02	AUX - BT Audio	Searching... 	Suche... 	Ricerca... 	Recherche... 	Buscando...	Arıyor...	Поиск... 	Zoekt... 	Szukanie...	Söker... 	Buscando.. 	30000FCB1F
+BE-03	AUX - BT Audio	Unsupported device 	Nicht unterstützt	Dispos.non support.	Appareil refusé	Dispst. no reconoc.	Cih. Desteklenm	Плеер не поддерж.	App. n. onderst.		Enheten stöds ej 	Aparelho s/ suport 	30000FCB6B
+BE-04	AUX - BT Audio	Unable to play 	Abspielfehler	Riprod impossibile 	Lecteur impossible 	No puede reprod. 	Çalınamıyor	Проигр.невозможн.	Afsp. n. mogelijk	Odtw. niemoŻliwe 	Kan inte spela 	Reprod. Impossível 	30000FCBBB
+BE-05	AUX - BT Audio	Player unavailable 	Nicht verfügbar	Lettore non disp 	Lecteur non disp.	Player no dispnbl. 	Çalar yok	Плеер недоступен 	Player n. beschikb.	Odtw. niedostĖp. 	Spelare ej tillgäng	Leitor inacessível 	30000FCC07
+BE-06	AUX - BT Audio	No player connected	Nicht verbunden	Lettore non conn.	Aucun lecteur racc.	Player no conect.	Bağlı çalar yok	Плееа не подключ 	Player n. aangesl. 	Brak podł. odtw. 	Ingen spelare ansl.	Leitor desconect 	30000FCC57
+BE-07	AUX - BT Audio	No active player 	Kein aktives Gerät 	Nessun lett. attivo	Aucun lecteur actif	Player no activado 	Çalar etk. değil 	Плеер не активир.	Geen player actief 	Brak aktyw. odtw.	Ingen spel. aktiv	Leitor inactivo	30000FCCA7
+BE-08	AUX - BT Audio	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	Check CD 	30000FCCF7
+BE-09	AUX - BT Audio	Seeking... 	Seeking... 	Cerca... 	Recherche... 	Buscando...	Arıyor...	Поиск... 	Zoeken...	Wyszukiwanie...	Söker... 	à procura... 	30000FCD3F
+BE-10	AUX - BT Audio	Scan 	Scan 	Scansione	Balayage 	Explorar 	Tara 	Поиск	Scan 	Skanowanie 	Skanna 	Procurar 	30000FCD87
+BE-11	AUX - BT Audio	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	30000FCDCB
+BE-12	AUX - BT Audio	Searching	Suche... 	Recherche... 	Buscando...	Arıyor...	Пoиcк... 	Zoekt... 	Zoekt... 	Söker... 	Buscando.. 	Buscando.. 	30000FCE0F
+BE-13	AUX - BT Audio	Searching	Suche... 	Recherche... 	Buscando...	Arıyor...	Пoиcк... 	Zoekt... 	Zoekt... 	Söker... 	Buscando.. 	Buscando.. 	30000FCE57
+BE-14	AUX - BT Audio	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	30000FCE9F
+BE-15	AUX - BT Audio	Remove 	Remove 	Remove 	Remove 	Remove 	Remove 	Remove 	Remove 	Remove 	Remove 	Remove 	30000FCEEB
+BE-16	AUX - BT Audio												
+BEp-01	BT Audio	No player connected	Nicht verbunden	Lettore non conn.	Aucun lecteur racc.	Player no conect.	Bağlı çalar yok	Плееа не подключ 	Player n. aangesl. 	Brak podł. odtw. 	Ingen spelare ansl.	Leitor desconect 	30001000C9
+BFp-01	BT Audio	Check CD 	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	Check CD	30000FFCF1
+BFp-02	BT Audio	Seek...	Seek...	Cerca... 	Recherche... 	Busca... 	Ara... 	Поиск... 	Zoek...	Szuka... 	Sök... 	procura... 	30000FFD31
+BFp-03	BT Audio	Scan 	Scan 	Scansione	Balayage 	Explorar 	Tara 	Поиск	Scan 	Skanow.	Skanna 	Procurar 	30000FFD71
+BFp-04	BT Audio												
+BFp-05	BT Audio	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	Connect	30000FFDDD
+BFp-06	BT Audio	Searching	Suche... 	Recherche... 	Buscando...	Arıyor...	Пoиcк... 	Zoekt... 	Zoekt... 	Söker... 	Buscando.. 	Buscando.. 	30000FFE1D
+BFp-07	BT Audio	Disconnecting	Suche... 	Recherche... 	Buscando...	Arıyor...	Пoиcк... 	Zoekt... 	Zoekt... 	Söker... 	Buscando.. 	Buscando.. 	30000FFE5D
+BFp-08	BT Audio	Disconn. 	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	Disconnecting	30000FFEA1
+BFp-09	BT Audio	Init...	Getrennt 	Disconn. 	Déconn.	Desconect. 	Bağlı değil	Разъедин.	N. aangesl.	Rozł.	Frånk. 	Desconect	30000FFEE1
+BFp-10	BT Audio	Blocked	Blockiert	Bloccato 	Bloqué 	Bloqueado	Engellendi 	Блокиаован 	Geblokk. 	Zablokowany	Blockerad	Bloqueado	30000FFF21
+BFp-11	BT Audio	Read error 		Errre lettura	Erreur de lecture	Error al leer	Okuma hatası 	Ошибка чтения	Leesfout 		Läsn.fel 	Erro de leitura	30000FFF61
+BFp-12	BT Audio	Searching... 	Suche... 	Ricerca... 	Recherche... 	Buscando...	Arıyor...	Поиск... 	Zoekt... 	Szukanie...	Söker... 	Buscando.. 	30000FFFA5
+BFp-13	BT Audio	Unsupported device 	Nicht unterstützt	Dispos.non support.	Buscando...	Dispst. no reconoc.	Cih. Desteklenm	Плееа не поддеаж.	App. n. onderst. 		Enheten stöds ej 	Aparelho s/ suport 	30000FFFE9
+BFp-14	BT Audio	Unable to play 	Abspielfehler	Riprod impossibile 	Lecteur impossible 	No puede reprod. 	Çalınamıyor	Паоига.невозможн.	Afsp. n. mogelijk	Odtw. niemoŻliwe 	Kan inte spela 	Reprod. Impossível 	3000100035
+BFp-15	BT Audio	Player unavailable 	Nicht verfügbar	Lettore non disp 	Lecteur non disp. 	Player no dispnbl. 	Çalar yok	Плеер недоступен 	Player n. beschikb.	Odtw. niedostĖp. 	Spelare ej tillgäng	Leitor inacessível 	300010007D
+BFp-16	BT Audio	No player	Kein Gerät 	Lett. ass. 	Aucun lect.	No player	Çalar yok	Нет плеер. 	No player	Brak odtw. 	Ingen spel.	Leitor?	3000100115
+BFp-17	BT Audio	Error	Fehler 	Errore 	Erreur 	Error	Hata 	Ошибка 	Fout 		Fel	Erro 	3000100155
+C2-01	SD card	Check SD	SD überprüfen 	Verifica SD 	Contrôler SD	Comprobación de SD	SD kontrol et 	Проверить SD	Controleren SD	Sprawdzanie SD	Kontrollera SD	Controle o SD 	3000102FEC
+C2-02	SD card	Removed 	Entfernt	Espulso 	Supprimé	Retirar 	Çıkarıldı 	Изъята	Verwijderd	UsuniĖto	Raderad 	Cartão remov	300010302C
+C2-03	SD card	Initialising... 	Initialisiere...	Inizializzazione... 	Initialisation... 	Inicializando...	Başlatılıyor... 	Инициализация...	Initialiseren 	Inicjalizacja...	Initierar...	A inicializar 	300010306C
+C2-04	SD card	Not supported 	Nicht unterstützt 	Non support.	Non accepté 	No soportado	Desteklenmedi 	He поддерж. 	Niet onderst. 	Nieobsługiw.	Stöds inte	Função desconhec	30001030B4
+C2-05	SD card	No files	Keine Dateien 	Assenza dati	Aucunes données 	No hay archivos 	Dosya yok 	Нет файлов	Geen bestanden	Brak plików 	Inga filer	Arquivo não existe	30001030F8
+C2-06	SD card	Read error	Lesefehler	Errore lettura	Erreur de lecture 	Error al leer 	Okuma hatası	Ошибка чтения 	Leesfout		Läsningsfel 	Erro de leitura 	3000103138
+C2-07	SD card	No tracks 	Keine Titel 	Assenza tracce	Aucun titre 	No hay pistas 	Parça yok 	Нет дорожек 	Geen nummers	Brak ścieŻek	Inga spår 	Nenhum título 	3000103178
+C2-08	SD card	Invalid file	Ungültige Datei 	File non valido 	Fichier non valable 	Archivo no válido 	Geçersiz dosya	Неверный файл 	Ongeldig bestand	Nieczytelny plik	Ogiltig fil 	Form. Incorrecto	30001031B8
+C2-09	SD card												
+C2-10	SD card	Seeking...	Seeking...	Cerca...	Recherche...	Buscando... 	Arıyor... 	Поиск...	Zoeken... 	Wyszukiwanie... 	Söker...	à procura...  	3000103228
+C2-11	SD card	Scan	Scan	Scansione 	Balayage	Explorar	Tara	Поиск 	Scan	Skanowanie	Skanna	Procurar	3000103268
+C2-12	SD card												
+C3p-01	SD card	Check SD	SD überprüfen 	Verifica SD 	Contrôler SD	Comprobación de SD	SD kontrol et 	Проверить SD	Controleren SD	Sprawdzanie SD	Kontrollera SD	Controle o SD 	30001050A0
+C3p-02	SD card	Removed 	Entfernt	Espulso 	Supprimé	Retirar 	Çıkarıldı 	Изъята	Verwijderd	UsuniĖto	Raderad 	Cartão remov	30001050E0
+C3p-03	SD card	Initialising... 	Initialisiere...	Inizializzaz. 	Initialisation	Inicializando 	Başlatılıyor... 	Инициализ.	Initialiseren 	Inicjalizacja 	Initierar...	A inicializar 	3000105120
+C3p-04	SD card	Not supported 	Nicht unterstützt 	Non support.	Non accepté 	No soportado	Desteklenmedi 	He поддерж. 	Niet onderst. 	Nieobsługiw.	Stöds inte	Função desconhec	3000105168
+C3p-05	SD card	No files	Keine Dateien 	Assenza dati	Aucunes données 	No hay archivos 	Dosya yok 	Нет файлов	Geen bestanden	Brak plików 	Inga filer	Arquivo não existe	30001051AC
+C3p-06	SD card	Read error	Lesefehler	Errore lettura	Erreur de lecture 	Error al leer 	Okuma hatası	Ошибка чтения 	Leesfout		Läsningsfel 	Erro de leitura 	30001051EC
+C3p-07	SD card	No tracks 	Keine Titel 	Assenza tracce	Aucun titre 	No hay pistas 	Parça yok 	Нет доаожек 	Geen nummers	Brak ścieŻek	Inga spår 	Nenhum título 	300010522C
+C3p-08	SD card	Invalid file	Ungültige Datei 	File non valido 	Fichier non valable 	Archivo no válido 	Geçersiz dosya	Невеаный файл 	Ongeldig bestand	Nieczytelny plik	Ogiltig fil 	Form. Incorrecto	300010526C
+C3p-09	SD card	Seek... 	Seek... 	Cerca...	Recherche...	Busca...	Ara...	Поиск...	Zoek... 	Szuka...	Sök...	procura...	30001052B0
+C3p-10	SD card	Scan	Scan	Scansione 	Balayage	Explorar	Tara	Поиск 	Scan	Skanow. 	Skanna	Procurar	30001052F0
+C3p-11	SD card												
+C3p-12	SD card	Error 	Fehler	Errore	Erreur	Error 	Hata	Ошибка	Fout		Fel 	Erro	3000105358
+C8-01	AUX - iPod	Loading Data 	Lade Daten 	Caricamento dati 	Chargem. données 	Cargando datos 	Yükleme verileri 	3агрузка данных	Laden gegevens 	Wczytywanie danych 	Laddar data	A carregar os dados	30001071D3
+C8-02	AUX - iPod	Disconnected 	Getrennt 	Disconnesso	Déconnecté 	Desconectado 	Bağlı değil	Разъединен 	Niet aangesloten 		Frånkopplad	Desconect	300010721B
+C8-03	AUX - iPod	Initialising...	Initialisiere... 	Inizializzazione...	Initialisation...	Inicializando... 	Başlatılıyor...	Инициализация... 	Initialiseren	Inicjalizacja... 	Initierar... 	A inicializar	3000107263
+C8-04	AUX - iPod	Blocked	Blockiert	Bloccato 	Bloqué 	Bloqueado	Engellendi 	Блокирован 	Geblokkeerd	Zablokowany	Blockerad	Bloqueado	30001072AB
+C8-05	AUX - iPod	Invalid file 	Ungültige Datei	File non valido	Fichier non valable	Archivo no válido	Geçersiz dosya 	Неверный файл	Ongeldig bestand 	Nieczytelny plik 	Ogiltig fil	Form. Incorrecto 	30001072EB
+C8-06	AUX - iPod	Not supported	Nicht unterstützt	Non support. 	Non accepté	No soportado 	Desteklenmedi	He поддерж.	Niet onderst.	Nieobsługiw. 	Stöds inte 	Função desconhec 	3000107333
+C8-07	AUX - iPod	No files 	Keine Dateien	Assenza dati 	Aucunes données	No hay archivos	Dosya yok	Нет файлов 	Geen bestanden 	Brak plików	Inga filer 	Arquivo não existe 	300010737B
+C8-08	AUX - iPod	Read error 	Lesefehler 	Errore lettura 	Erreur de lecture	Error al leer	Okuma hatası 	Ошибка чтения	Leesfout 		Läsningsfel	Erro de leitura	30001073BF
+C8-09	AUX - iPod	No tracks	Keine Titel	Assenza tracce 	Aucun titre	No hay pistas	Parça yok	Нет дорожек	Geen nummers 	Brak ścieŻek 	Inga spår	Nenhum título	3000107403
+C8-10	AUX - iPod	Seeking... 	Seeking... 	Cerca... 	Recherche... 	Buscando...	Arıyor...	Поиск... 	Zoeken...	Wyszukiwanie...	Söker... 	à procura... 	3000107447
+C8-11	AUX - iPod	Scan 	Scan 	Scansione	Balayage 	Explorar 	Tara 	Поиск	Scan 	Skanowanie 	Skanna 	Procurar 	300010748B
+C9p-01	iPod	Disconn. 	Getrennt 	Disconn. 	Déconn.	Desconect. 	Bağlı değil	Разъедин.	N. aangesl.	Rozł.	Frånk. 	Desconect	30001074C5
+C9p-02	iPod	Initialising.. 	Initialisiere	Inizializzaz.	Initialise 	Inicializ. 	Başlatılıyor.	Инициал. 	Initialis. 	Inicjal. 	Init...	A inicializar	3000107501
+C9p-03	iPod	Blocked	Blockiert	Bloccato 	Bloqué 	Bloqueado	Engellendi 	Блокиров.	Geblokk. 	Zablok.	Block. 	Bloqueado	3000107545
+C9p-04	iPod	Error	Fehler 	Errore 	Erreur 	Error	Hata 	Ошибка 	Fout 		Fel	Erro 	3000107581
+C9p-05	iPod	Seek...	Seek...	Cerca... 	Recherche... 	Busca... 	Ara... 	Поиск... 	Zoek...	Szuka... 	Sök... 	procura... 	30001075B9
+C9p-06	iPod	Scan 	Scan 	Scansione	Balayage 	Explorar 	Tara 	Поиск	Scan 	Skanowanie 	Skanna 	Procurar 	30001075F5
+ACC-01	ACC		ACC	ACC	ACC	ACC	ACC	АКК	ACC	ACC	ACC	ACC	
+ACC-02	ACC		ACCübersteuert 	Esclus. ACC	ACC neutralisé 	Resumir ACC	ACC aşırı kum. 	Игнориров. АКК 	ACC annuleren	ACC zawieszony 	Ignorera ACC 	ACC ignorado 	
+ACC-03	ACC		Standby	Standby	Standby	Standby	Standby	Жд.реж 	Standby	Standby	Standby	Std-by 	
+ACC-04	ACC		ACC aus	ACC spento	ACC neutralisé 	ACC desactivado	ACC aşırı kum. 	Перерегул.АКК	ACC Uit	ACC zawieszony 	Ignorera ACC 	Anular ACC 	
+ACC-05	ACC		Runterschalten 	Scalare marcia 	Rétrograder	Reducir marcha 	Vites küçült 	Перек.на низ.пер 	Terugschakelen 	Zredukuj bieg	Växla ner	Reduz. mudança 	
+ACC-06	ACC		Forward Alert	Forward Alert	Forward Alert	Forward Alert	Forward Alert	Опасн. сближ.	Forward Alert	Forward Alert	Forward Alert	Forward Alert	
+ACC-07	ACC		ěGeschw	ĐCruise	ĖLimite	ěCtrl. 	 Hız sa	ĐКруиз 	ĐCruise	Standby	ĎFarthå	ĚContro	
+ACC-08	ACC		Standby	Standby	Standby	Standby	Standby 	Жд.реж 	Standby	aktywny	Standby	Standby 	
+ACC-09	ACC		ěGeschw	ĐCruise	ĖLimite	ěCtrl. 	 Hız sa	ĐКруиз 	ĐCruise		ĎFarthå	ĚContro	
+ACC-10	ACC		Aktiv	Attivo 	Actif	Activo 	Etkin 	Активир. 	Actief 		Aktiv	Activo	
+ACC--01	ACC без ограничителя		ACC	ACC	ACC	ACC	ACC	АКК	ACC	ACC	ACC	ACC	
+ACC--02	ACC без ограничителя		ACCübersteuert 	Esclus. ACC	ACC neutralisé 	Resumir ACC	ACC aşırı kum. 	Игнориров. АКК 	ACC annuleren	ACC zawieszony 	Ignorera ACC 	ACC ignorado 	
+ACC--03	ACC без ограничителя		Standby	Standby	Standby	Standby	Standby	Жд.реж 	Standby	Standby	Standby	Std-by 	
+ACC--04	ACC без ограничителя		ACC aus	Esclus. ACC	ACC neutralisé 	Resumir ACC	ACC aşırı kum. 	Перерегул.АКК	ACC annuleren	ACC zawieszony 	Ignorera ACC 	Anular ACC 	
+ACC--05	ACC без ограничителя		Runterschalten 	Scalare marcia	Rétrograder	Reducir marcha	Vites küçült 	Перек.на низ.пер 	Terugschakelen	Zredukuj bieg	Växla ner	Reduz. mudança 	
+ACC--06	ACC без ограничителя		Standby	Standby	Standby	Standby	Standby	Жд.реж 	Standby	Standby	Standby	Standby	
+ACC--07	ACC без ограничителя		Aktiv	Attivo 	Actif	Activo 	Etkin	Активир. 	Actief 	aktywny	Aktiv	Activo 	
+CD-01	CD		CD 	CD 	CD 	CD 	CD 	CD 	CD 	CD 	CD 	CD 	
+CD-02	CD		Lade 	Caric. 	Chargem. 	Cargando 	Yükle	3агрузка 	Laden	Wczytyw. 	Laddar 	A carregar 	
+CD-03	CD		Lese 	Lettura	Lecture	Leyendo	Oku	Чтение 	Lezen	Czytanie 	Läser	A ler	
+CD-04	CD		Einlegen 	Inser. CD	Intr. CD 	Introd. CD 	CD tak 	Встав. CD	Plaats.CD	Wkładanie	Mata in CD 	Introd. CD 	
+CD-05	CD		Ausgabe	Espelli	Ejecter	Expulsión	Çıkar	Извлеч.	Uitwerpen	Wysuwanie	Matar ut 	A ejectar	
+CD-06	CD		Entnehmen	Rimuovi CD 	Retirer CD 	Extr. CD 	CD çıkar 	Удал. CD 	Uitnem.CD	Odbiór 	Ta bort CD 	Rem. CD	
+CD-07	CD		Titel	Brano	Titre	Título 	Şarkı	Трек 	Titel	Tytuł	Spår 	Título 	
+CD-08	CD		CD prüfen	Verifica CD	Contr. CD	Compb. CD	CD kontrol 	Провер.CD	Control.CD 	Spraw. CD	Kolla CD 	Contr. CD	
+CD-09	CD		Seek...	Cerca... 	Recherche... 	Busca... 	Ara... 	Поиск... 	Zoek...	Szuka... 	Sök... 	procura... 	
+CD-10	CD		Fehler 	Errore 	Erreur 	Error	Hata 	Ошибка 	Fout 		Fel	Erro 	

@@ -1,0 +1,97 @@
+Код	Набор	EN	DE	IT	FR	ES	TR	RU	NL	PL	SV	PT	Адрес EN (data-flash)	RU, байт
+VOL-01 @0AD853	VOLUME	Volume	Lautstärke	Volume	Volume	Volumen	Ses seviyesi	Громкость	Volume	Głośność	Volym	Volume de som	30000AD853	9
+VOL-02 @0AD877	VOLUME	Volume TA	Lautstärke TA	Volume TA	Volume TA	Volumen TA	TA ses seviyesi	Громкость TA	Volume TA	Głośność TA	Volym TA	Vol. de som TA	30000AD877	12
+VOL-03 @0AD89F	VOLUME	Volume phone	Laut. Telefon	Volume telefono	Vol. Téléphone	Volum. telf.	Tel. ses seviyesi	Громк. телеф.	Volume telefoon	Głośn. telefonu	Telefonvolym	Vol.som telef.	30000AD89F	13
+VOL-04 @0AD8C7	VOLUME	Volume nav.	Lautst. Nav.	Volume nav.	Vol. Navigation	Volum. nav.	Nav. ses seviyesi	Громк.навиг.сист	Volume nav.	Głośn. nawig.	Volym nav.	Vol.som naveg.	30000AD8C7	16
+VOL-05 @0AD8EF	VOLUME	Volume voice	Laut. Sprache	Volume voce	Vol. Com. voc.	Volumen de voz	Kon. ses sev.	Громк. голоса	Volume stem	Głośn. dŹwiĖku	Volym språk	Vol. de voz	30000AD8EF	13
+VOL-06 @0AD93F	VOLUME	Volume	Lautstärke	Volume	Volume	Volumen	Ses seviyesi	Громкость	Volume	Głośność	Volym	Volume de som	30000AD93F	9
+VOL-07 @0AD96B	VOLUME	Volume TA	Lautstärke TA	Volume TA	Volume TA	Volumen TA	TA ses seviyesi	Громкость TA	Volume TA	Głośność TA	Volym TA	Vol. de som TA	30000AD96B	12
+VOL-08 @0AD99B	VOLUME	Volume phone	Laut. Telefon	Volume telefono	Vol. Téléphone	Volum. telf.	Tel. ses seviyesi	Громк. телеф.	Volume telefoon	Głośn. telefonu	Telefonvolym	Vol.som telef.	30000AD99B	13
+VOL-09 @0AD9CB	VOLUME	Volume nav.	Lautst. Nav.	Volume nav.	Vol. Navigation	Volum. nav.	Nav. ses seviyesi	Громк.навиг.сист	Volume nav.	Głośn. nawig.	Volym nav.	Vol.som naveg.	30000AD9CB	16
+VOL-10 @0AD9FB	VOLUME	Volume voice	Laut. Sprache	Volume voce	Vol. Com. voc.	Volumen de voz	Kon. ses sev.	Громк. голоса	Volume stem	Głośn. dŹwiĖku	Volym språk	Vol. de voz	30000AD9FB	13
+PHONE-01 @0ADA39	PHONE	Phone	Telefon	Telefono 	Téléphone	Teléfono 	Telefon	Телефон	Telefoon 	nieobsługiwane 	Telefon	Telefone 	30000ADA39	7
+PHONE-02 @0ADA3F	PHONE	Connected	Verbunden	Connesso 	Connecté 	Conectado	Bağlandı 	Соединенный	Verbonden	Telefon w	Ansluten 	Ligação estabelecida 	30000ADA3F	11
+PHONE-03 @0ADA49	PHONE	End call 	Auflegen 	Fine ch. 	Raccr. 	Colgar 	Bitir	3ак.зво	Inhaken	trybie prywatnym 	Avsluta	Term.ch. 	30000ADA49	7
+PHONE-04 @0ADA53	PHONE	Conference 	Wählen 	Composiz.	Composer 	Marcando 	Arıyor 	Набор номера 	Bellen 	Wycisz dŹwiĖk	Ringer upp 	A marcar 	30000ADA53	13
+PHONE-05 @0ADA5F	PHONE	Dialling 	Eingehend	In arrivo	Appel entrant	Entrante 	Gelen arama	Входящий 	Inkomend 	Konferencja	Inkommande 	Entrada de chamada 	30000ADA5F	9
+PHONE-06 @0ADA69	PHONE	Incoming 	Annehm.	Accetta	Accepter 	Aceptar	Kabul et 	Принять	Aannem.	Sterowanie głosowe 	Godkänn	Atd.ch.	30000ADA69	7
+PHONE-07 @0ADA73	PHONE	Accept 	Ablehnen 	Rifiuta	Refuser	Rechaz.	Reddet 	Отказ. 	Weigeren 	NiemoŻliwe 	Inte OK	Rej.ch.	30000ADA73	7
+PHONE-08 @0ADA7B	PHONE	Reject 	nicht bereit 	Non pronto 	Pas prêt 	No está listo	Hazır değil	He готов 	Niet gereed	ProszĖ mówić 	inte klar	Não está disponível	30000ADA7B	9
+PHONE-09 @0ADA83	PHONE	not ready	Nummer nicht 	Numero 	Numéro non 	Número no	Numara 	Номер абонентать 	Nummer niet	Telefon: 	Numret 	O número não 	30000ADA83	17
+PHONE-10 @0ADA8D	PHONE	Number 	erreichbar 	non raggiungibile	disponible 	localizable	ulaşılamaz 	недоступен 	bereikbaar 	Telefon jest 	kan inte nås 	responde 	30000ADA8D	11
+PHONE-11 @0ADA95	PHONE	unobtainable 	Keine Verbindung 	Nessun collegamento	Pas de liaison 	Sin conexión 	Telefona 	Нет связи c	Geen verbinding		Ingen anslutning 	Telefone 	30000ADA95	11
+PHONE-12 @0ADAA3	PHONE	No link to 	zum Telefon	al telefono	avec le téléphone	con el teléfono	bağlantı yok 	телефоном	met telefoon 		till telefon 	sem conexão	30000ADAA3	9
+PHONE-13 @0ADAAF	PHONE	phone	Initialisiere	Inizializzazione 	Etablissement de la	Inicializada 	Bağlantıyı 	Инициализация	Initialiseren		Initiering 	A inicializar	30000ADAAF	13
+PHONE-14 @0ADAB5	PHONE	Initialising 	Verbindung 	Collegamento 	communication	conexión 	başlat 	соединения 	verbinding 		anslutning 	a ligação	30000ADAB5	11
+PHONE-15 @0ADAC3	PHONE	connection 	belegt 	è occupato 	occupé 	ocupado	meşgul 	занят	bezet		upptagen 	está ocupado 	30000ADAC3	5
+PHONE-16 @0ADACF	PHONE	busy 	VR aktiv 	VR attivo	VR actif 	Recon. voz actv. 	VR aktif 	B телефоне 	VR actief		VR-aktiv 	Modo VR activo 	30000ADACF	11
+PHONE-17 @0ADAD5	PHONE	VR active	im Telefon 	nel telefono 	dans le téléphone	teléfono 	telefonda	VR активирован 	in telefoon		i telefonen	no telefone	30000ADAD5	15
+PHONE-18 @0ADADF	PHONE	in phone 	Gerät nicht	L'apparecchio non è	Appareil non 	Aparato no 	Cihaz	Устройство 	Toestel niet 		Apparaten	Aparelho não é 	30000ADADF	11
+PHONE-19 @0ADAE9	PHONE	Device not 	unterstützt	supportato 	accepté	soportado	desteklenmiyor 	не поддерживается	ondersteund		stöds inte 	compatível 	30000ADAE9	17
+PHONE-20 @0ADAF5	PHONE	supported	Telefon im 	Telefono 	Téléphone en 	Teléfono en	Telefon	Телефон в	Telefoon in		Telefon i	Telefone no	30000ADAF5	9
+PHONE-21 @0ADAFF	PHONE	Phone in 	privat Mode	in modalità privata	mode privé 	modo privado 	özel modda 	частном режиме 	privémodus 		privatläge 	modo discreto	30000ADAFF	15
+PHONE-22 @0ADB09	PHONE	private	Audio mute 	Audio muto 	Couper son 	Audio en modo silencio 	Audio mute 	3вук выключен	Stilschakeling 		Tyst läge	Sem som	30000ADB09	13
+PHONE-23 @0ADB11	PHONE	Audio mute 	Konferenz	Conferenza 	Conférence 	Conferencia	Konferans	Конференция	Conferentie		Konferens	Conferência	30000ADB11	11
+PHONE-24 @0ADB1D	PHONE	Voice Ctrl 	Sprachkommando 	Comando vocale 	Commande vocale	Control por voz	Sesli yönlendirme	Голосов. управ 	Stembediening		Språkstyrning	Controlo-voz 	30000ADB1D	15
+PHONE-25 @0ADB29	PHONE	Pls. Speak 	Nicht möglich	Non consentito 	Impossible 	No es posible	Mümkün değil 	He разрешено 	Niet toegestaan		Inte tillåten	Não autorizado 	30000ADB29	13
+PHONE-26 @0ADB35	PHONE	Not allow. 	Bitte sprechen 	Parlare	Parler maintenant	Hable, por favor 	Lütfen konuşun 	Пожал., говорите 	aub spreken		Vänligen tala	Fale, s.f.f. 	30000ADB35	17
+PHONE-27 @0ADB41	PHONE	Phone: 	Telefon: 	Telefono:	Téléphone :	Teléfono:	Telefon: 	Телефон: 	Telefoon:		Telefon: 	Telefone:	30000ADB41	9
+PHONE-28 @0ADB49	PHONE	Phone	Telefon ist	Il telefono	Téléphone	El teléfono está 	Telefon	Телефон	Telefoon is		Telefonen	Telefone 	30000ADB49	7
+AUX-CD-01 @0B1BD7	AUX-CD	Seeking... 		Cerca... 	Recherche... 	Buscando...	Arıyor...	Поиск... 	Zoeken...		Söker... 		30000B1BD7	9
+AUX-CD-02 @0B1BE3	AUX-CD	Insert CD		Inserisci CD 	Introduire CD	Introducir CD	CD tak 	Вставить CD	Plaatsen CD		Mata in CD 		30000B1BE3	11
+AUX-CD-03 @0B1BED	AUX-CD	Changer - CD 		Changer - CD 	Changeur CD	Cargador de CD's 	Cd değiştirici 	Устр. Смены CD 	Wisselaar - CD 		Växlare- CD		30000B1BED	15
+AUX-CD-04 @0B1BFB	AUX-CD	VIN Error		Errore VIN 	Erreur VIN 	Error VIN	VIN hatası 	Ошибка VIN 	VIN-fout 		VIN-fel		30000B1BFB	11
+AUX-CD-05 @0B1C05	AUX-CD	Mech. Error		Errore meccanico 	Erreur mécanique 	Error mecánico 	Mekanik hata 	Ошибка механики	Mech. fout 		Mek.fel		30000B1C05	15
+AUX-CD-06 @0B1C11	AUX-CD	Overheated 		Sovrariscaldamento 	Surchauffe 	Sobrecalentamiento 	Aşırı ısınma 	Перегрев 	Oververhitting 		Överhettning 		30000B1C11	9
+AUX-CD-07 @0B1C1D	AUX-CD	Bad CD 		CD difettoso 	CD erroné	CD erróneo 	Yanlış CD	Плохой CD	Slechte CD 		Felaktig CD		30000B1C1D	9
+AUX-CD-08 @0B1C25	AUX-CD	Loading CD 		Caricamento CD 	Chargement du CD 	Cargando CD	CD yükle 	3агрузка CD	Laden CD 		Laddar CD		30000B1C25	11
+AUX-CD-09 @0B1C31	AUX-CD	Reading CD 		Lettura CD 	Lecture CD 	Leyendo CD 	CD oku 	Чтение CD	Lezen CD 		Läser CD 		30000B1C31	9
+AUX-CD-10 @0B1C3D	AUX-CD	Check CD 		Verifica CD	Contrôler CD 	Comprob. CD	CD kontrol et	Проверка CD	Controleren CD 		Kontrollera CD 		30000B1C3D	11
+AUX-CD-11 @0B1C47	AUX-CD	CD not readable		CD non leggibile 	CD illisible 	CD ilegible	CD okunamıyor	Нечитаемый CD	CD onleesbaar		CD oläsbar 		30000B1C47	13
+AUX-CD-12 @0B1C57	AUX-CD	No CD		Nessun CD	Pas de CD	Ningún CD	CD yok 	Нет CD 	Geen CD		Ingen CD 		30000B1C57	7
+SERVICE-01 @0B2865	SERVICE	Next Service 	Ölwechsel	Cambio olio	Vidange	Cambio de aceite 	Yağ değişimi 	Смена масла	Olieverversing 	Wymiana Oleju	Oljeservice	Mudar o óleo 	30000B2865	11
+SERVICE-02 @0B2873	SERVICE	Service Info 	Wechsel	Service successivo 	Prochaine vidange	Próximo cambio 	Sonraki yağ değişimi 	Следующ. техобсл.	Volgende beurt 	Wymiana	Nästa service	Próxima revisão	30000B2873	17
+SERVICE-03 @0B2881	SERVICE	not	Wartungs-Info	Service Info 	Info révision	Información de servicio	Servis bilgisi 	Информация 	Onderhoudsinfo 	Informacja dot. Serwisu	Serviceinfo	Informação s/revisão 	30000B2881	11
+SERVICE-04 @0B2885	SERVICE	available	nicht	non	non	no 	hazır	o техобслуживании	niet 	nie- 	inte 	não	30000B2885	17
+SERVICE-05 @0B288F	SERVICE	Service oil	verfügbar	disponibile	disponible 	disponible 	değil	недоступна 	beschikbaar	dostĖpna 	tillgänglig	disponível 	30000B288F	11
+SERVICE-06 @0B289B	SERVICE	now !	Bitte jetzt	Cambiare olio	Effectuer vidange	Cambie el aceite 	Lütfen şimdi 	Сменить масло	Ververs olie 	ProszĖ teraz 	Oljeservice	Mude o óleo	30000B289B	13
+SERVICE-07 @0B28A1	SERVICE	due	Öl wechseln !	ora! 	maintenant ! 	inmediatamente 	yağ değiştirin 	немедленно!	nu ! 	wymienić olej !	nu ! 	imediatamente! 	30000B28A1	11
+SERVICE-08 @0B28A5	SERVICE	days 	in 	in 	dans 	en 	due  	через	in 	za 	om 	em 	30000B28A5	5
+SERVICE-09 @0B28AB	SERVICE	or 	Tagen	giorni 	jours	días 	gün olarak 	дней 	dagen	dni	dagar	dias 	30000B28AB	5
+SERVICE-10 @0B28AF	SERVICE	day	oder 		ou 		veya 	или	of 	lub	eller	ou 	30000B28AF	3
+SERVICE-11	SERVICE		Tag		jours		gün olarak 	день 	dag	dzień	dag	dias 		5
+MENU-07BA40	Меню	Navigation	Navigation	Navigazione	Navigation	Navegación	Navigasyon	Навигация	Navigatie	Nawigacja	Navigation		07BA40	9
+MENU-07BA88	Меню	CD	CD	CD  	CD	CD	CD	Компакт-диск	CD	CD	CD		07BA88	12
+MENU-07BAD0	Меню	CD Changer	CD Wechsler	CD Changer	Changeur CD	Cargador de CDs	CD değiştirici	Устройст. смены CD	CD-wisselaar	Zmieniacz płyt CD	CD-växlare		07BAD0	18
+MENU-07BB18	Меню	SD card	SD card	SD card	SD card	SD card	SD card	SD card	SD card	SD card	SD card		07BB18	7
+MENU-07BB60	Меню	Radio	Radio	Radio	Radio	Radio	Radyo	Радио	Radio	Radio	Radio		07BB60	5
+MENU-07BBA8	Меню	Auxiliary input	Auxiliary Eingang	Entrata ausiliaria	Entrée auxiliaire	Entrada auxiliar	ılave giriş	Дополнит. вход	Aux-ingang	wejście Auxiliary 	Hjälpingång		07BBA8	14
+MENU-07BBF0	Меню	Phone	Telefon	Telefono	Téléphone	Teléfono	Telefon	Телефон	Telefoon	Telefon	Telefon		07BBF0	7
+MENU-07BC38	Меню	Trip computer	Bordcomputer	Computer di bordo	Ordinateur de bord	Ordenador de a bordo	Araç bilgisayarı	Дорожный компютер	Tripcomputer	Komputer pokładowy	Färddator		07BC38	17
+MENU-07BC80	Меню	Settings	Einstellungen	Impostazioni	Réglages	Configuraciones	Ayarlar	Настройки	Instellingen	Ustawienia	Inställningar		07BC80	9
+MENU-07BCC8	Меню	Auxiliary input	Auxiliary Eingang	Entrata ausiliaria	Entrée auxiliaire	Entrada auxiliar	ılave giriş	Дополнит. вход	Aux-ingang	wejście Auxiliary 	Hjälpingång		07BCC8	14
+MENU-07BDE0	Меню					'0					'0		07BDE0	0
+MENU-07BE10	Меню	Nach Hause	Base	Retour dom.	Casa	Başa dön	Дoмa	Naar huis	Do domu	Hem	Retorno casa		07BE10	9
+MENU-07BE28	Меню	Naar huis	Do domu	Hem	Retorno casa	⟨01⟩Gp ⟨01⟩Gp ⟨01⟩Gp ⟨01⟩Gp ⟨01⟩Gp 							07BE28	0
+MENU-07BE58	Меню	Zielspeicher	Favoriti utente	Favoris util.	Favorit. usuar.	Kullanıcı fav.	Люб. пoльзв.	Favor.Gebruik.	Ulubione uŻyt.	Favoriter	Fav. do utiliz.		07BE58	14
+MENU-07BE70	Меню	Favor.Gebruik.	Ulubione uŻyt.	Favoriter	Fav. do utiliz.	⟨01⟩Gp ⟨01⟩Gp ⟨01⟩Gp ⟨01⟩Gp 							07BE70	0
+MENU-07BEA0	Меню	Zielspeich. A-Z	Favoriti A-Z	Favorits A-Z	Favoritos A-Z	Favoriler A-Z	Фaвopиты A-Z	Favor. A-Z	Ulubione A-Z	Favoriter A-Z	Fav. de A a Z		07BEA0	10
+MENU-07BEB8	Меню	Favor. A-Z	Ulubione A-Z	Favoriter A-Z	Fav. de A a Z	⟨01⟩Gp ⟨01⟩Gp ⟨01⟩Gp 							07BEB8	0
+MENU-07BEE8	Меню	Letzte Ziele	Ultima dest.	Dern. dest.	Últimos dest.	Son hedefler	Пocл.иcпoльз	Laatste best.	Ost. okr. cele	Sist använda	Último destino		07BEE8	13
+MENU-07BF00	Меню	Laatste best.	Ost. okr. cele	Sist använda	Último destino	⟨01⟩Gp ⟨01⟩Gp 							07BF00	0
+MENU-07BF30	Меню	Zielführ. Ende	Cancella guida	Term. guidage	Guía cancel.	Hed. reh. sonl.	Oтм. пpoвoдн.	Beg.веёind.	Koniec prow.	Avsluta guide	Ccl.guia dest.		07BF30	11
+MENU-080A10	Меню		'0		Station List	Station List	Station List	Station List	Station List	Station List	Station List		080A10	12
+MENU-080A58	Меню				FM	FM	FM	FM	FM	FM	FM		080A58	2
+MENU-080AA0	Меню				FM1	FM1	FM1	FM1	FM1	FM1	FM1		080AA0	3
+MENU-080AE8	Меню				FM2	FM2	FM2	FM2	FM2	FM2	FM2		080AE8	3
+MENU-080B30	Меню				FM3	FM3	FM3	FM3	FM3	FM3	FM3		080B30	3
+MENU-080B78	Меню				FM-AST	FM-AST	FM-AST	FM-AST	FM-AST	FM-AST	FM-AST		080B78	6
+MENU-080BC0	Меню				DAB	DAB	DAB	DAB	DAB	DAB	DAB		080BC0	3
+MENU-080C08	Меню				AM	AM	AM	AM	AM	AM	AM		080C08	2
+MENU-080C50	Меню				AM-AST	AM-AST	AM-AST	AM-AST	AM-AST	AM-AST	AM-AST		080C50	6
+MENU-081A90	Меню	Verbind.Status	Stato chiam.	Etat liaison	Estado llam.	Bağl. durumu	Cтaтyc звoн.	Oproepstatus	Status poł⟨05⟩cz.	Samtalsstatus	Progr.chama.		081A90	12
+MENU-081AD8	Меню	Wahlwiederhol.	Rip. ult. num.	Rép. der. appel	Repet. llam.	Seçimi tekrarla	Пepeзвoнить	Kiesherhaling	Pon. wybier.	Återuppringn.	Ligar novam.		081AD8	13
+MENU-081B20	Меню	Telefonbuch	Rubrica	Annuaire	Agenda	Telefon reh.	Teлeф. книгa	Telefoonboek	Spis telefonów	Telefonbok	List. telefon.		081B20	12
+MENU-081B68	Меню	Entgangene Anrufe	Chiamate perse	Appels manqués	Llamadas perdidas	Cevapsız arama	Пpoпyщ. вызoвы	Gemiste oproepen	Poł⟨05⟩cz. nieodebr.	Missade samtal	Chamad perdidas		081B68	16
+MENU-081BB0	Меню	Eingeg. Anrufe	Ult. chiam. ric.	Appels reçus	Llam. entr.	Gelen aramalar	Bxoд. звoн.	Bin.gek.opr.	Rozm. przych.	Sist in-samtal	Cham.receb.		081BB0	12
+MENU-081BF8	Меню	Gewählte Num.	Ult. ch. eff.	Num. compos.	Llam. salient.	Aranan num.	Иcx. звoн.	Gev. Nrs.	Wybier. num.	Sist ut-samtal	Núm. marc.		081BF8	9
