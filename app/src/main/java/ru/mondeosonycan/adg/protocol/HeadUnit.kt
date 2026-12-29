@@ -56,6 +56,14 @@ data class HeadUnitProfile(
 
     /** The disc of the changer that plays, 1…6: the cluster shows it on the screen of the changer, in the frame 2DA */
     val changerDisc: Int = 1,
+
+    /**
+     * The discs that stand in the magazine of the changer, 1…6. The cluster draws the row «CD n» of its page of discs
+     * white while the disc n is in it, and grey otherwise — the row can't be chosen then; the item «Устройст. смены CD»
+     * of the menu is openable only while at least the first disc is in. Byte 2 of the frame 2DA tells it (the firmware,
+     * docs/ai-agents/cluster-fw/21.18; on the stand, 2026-12-29). A real magazine may miss a disc: 1, 2, 4 and 5 in, 3 and 6 out
+     */
+    val changerDiscs: Set<Int> = CHANGER_DISCS,
 ) {
     /** The profile of the adapter itself: the cluster is told nothing beyond the frames of the adapter. */
     val isDefault: Boolean get() = this == HeadUnitProfile()
@@ -119,7 +127,7 @@ data class HeadUnitProfile(
             // function of the head unit in 1E6, which belongs to the mode CD/MP3 (EmulatorEngine). Without a
             // changer the frame of the adapter goes back
             if (changer) {
-                add(Frames.changerDisc(changerDisc))
+                add(Frames.changerDisc(changerDisc, changerDiscs))
             } else {
                 add(Frames.cyclicRemove(0x2DA))
             }
@@ -146,8 +154,8 @@ data class HeadUnitProfile(
     /** Any change of a device makes the profile its own; the devices are what the cluster is told. */
     fun customized(): HeadUnitProfile = if (preset == HeadUnitPreset.CUSTOM) this else copy(preset = HeadUnitPreset.CUSTOM)
 
-    /** The profile as one word of the settings: the unit, the switches behind it and the disc of the changer. */
-    fun encode(): String = (listOf(preset, cdText, changer, phone, dab, navigation, aux, usb, ipod) + changerDisc).joinToString(",")
+    /** The profile as one word of the settings: the unit, the switches behind it, the disc of the changer and the discs that stand in it. */
+    fun encode(): String = (listOf(preset, cdText, changer, phone, dab, navigation, aux, usb, ipod) + changerDisc + Frames.changerMagazine(changerDiscs)).joinToString(",")
 
     companion object {
         /** The inputs of 4DC: bit 3 "Line In", bit 5 the iPod, bit 6 the USB. */
@@ -155,14 +163,20 @@ data class HeadUnitProfile(
         private const val IPOD_MODULE = 0x20
         private const val USB_MODULE = 0x40
 
+        /** Every slot of the magazine of the changer. */
+        val CHANGER_DISCS: Set<Int> = (1..6).toSet()
+
         fun decode(text: String?): HeadUnitProfile {
             // The unit goes first; an unknown or a shorter word is the default, as after an update of the app.
-            // Nine parts come from a version before the disc of the changer was kept: there it is the first disc
-            val parts = text?.split(",")?.takeIf { it.size == 9 || it.size == 10 } ?: return HeadUnitProfile()
+            // Nine parts come from a version before the disc of the changer was kept: there it is the first disc, and every
+            // disc stands in the magazine — as with ten; with eleven the last part is byte 2 of 2DA, the discs that stand in it
+            val parts = text?.split(",")?.takeIf { it.size == 9 || it.size == 10 || it.size == 11 } ?: return HeadUnitProfile()
             val unit = HeadUnitPreset.entries.firstOrNull { it.name == parts[0] } ?: return HeadUnitProfile()
             val on = parts.drop(1).take(8).map { it == "true" }
             val disc = parts.getOrNull(9)?.toIntOrNull()?.coerceIn(1, 6) ?: 1
-            return HeadUnitProfile(unit, on[0], on[1], on[2], on[3], on[4], on[5], on[6], on[7], changerDisc = disc)
+            val magazine = parts.getOrNull(10)?.toIntOrNull() ?: Frames.changerMagazine(CHANGER_DISCS)
+            return HeadUnitProfile(unit, on[0], on[1], on[2], on[3], on[4], on[5], on[6], on[7], changerDisc = disc,
+                changerDiscs = CHANGER_DISCS.filter { magazine and (1 shl (it + 1)) != 0 }.toSet())
         }
     }
 }

@@ -28,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -51,6 +52,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -94,6 +97,7 @@ internal object Mp3ScreenTags {
     const val MODE_EMULATION = "mp3Emulation"
     const val DEVICE_PREFIX = "mp3Device:"
     const val DISC_PREFIX = "mp3Disc:"
+    const val DISC_INSERTED_PREFIX = "mp3DiscInserted:"
     const val TAB_FOLDERS = "mp3Folders"
     const val TAB_FLAT = "mp3Flat"
     const val ADD = "mp3Add"
@@ -118,6 +122,9 @@ private enum class Device(@StringRes val label: Int, val source: MusicSource) {
 
 /** The discs of the magazine of the changer. */
 private val DISCS = 1..6
+
+@Composable
+private fun discInsertedDescription(disc: Int): String = stringResource(R.string.mp3_disc_inserted_name, disc)
 
 /**
  * The page MP3: what is played on the device and on the head unit is watched, or the emulated library
@@ -333,8 +340,18 @@ private fun EmulationBrowser(
         player.open(listOf(disc - 1))
     }
 
+    // «Диск вставлен»: the disc stands in the magazine or not. The cluster makes its row white or grey with it; the disc
+    // that leaves the magazine can't play — the one that plays is the first that still stands in it
+    fun insertDisc(disc: Int, inserted: Boolean) {
+        val base = headUnit.let { if (it.changer) it else it.customized().copy(changer = true) }
+        val discs = if (inserted) base.changerDiscs + disc else base.changerDiscs - disc
+        val playing = base.changerDisc.takeIf { it in discs } ?: discs.minOrNull() ?: base.changerDisc
+        profile { base.copy(changerDiscs = discs, changerDisc = playing) }
+        player.open(listOf(playing - 1))
+    }
+
     Column(modifier.fillMaxSize()) {
-        DeviceRow(source, headUnit.changerDisc, onDisc = ::playDisc, onDevice = { device ->
+        DeviceRow(source, headUnit.changerDisc, headUnit.changerDiscs, onDisc = ::playDisc, onInsert = ::insertDisc, onDevice = { device ->
             when (device) {
                 // The disc and the changer are the profile of the head unit, as on its page: what is changed here is kept there
                 Device.CD -> {
@@ -507,7 +524,7 @@ private fun titleOf(line: BrowseLine, flat: Boolean): String = when (line) {
  * the same library for every device.
  */
 @Composable
-private fun DeviceRow(source: MusicSource, changerDisc: Int, onDevice: (Device) -> Unit, onDisc: (Int) -> Unit) {
+private fun DeviceRow(source: MusicSource, changerDisc: Int, changerDiscs: Set<Int>, onDevice: (Device) -> Unit, onDisc: (Int) -> Unit, onInsert: (Int, Boolean) -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         Row(
             Modifier
@@ -534,12 +551,30 @@ private fun DeviceRow(source: MusicSource, changerDisc: Int, onDevice: (Device) 
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 DISCS.forEach { disc ->
-                    FilterChip(
-                        selected = changerDisc == disc,
-                        onClick = { onDisc(disc) },
-                        label = { Text(stringResource(R.string.mp3_disc, disc)) },
-                        modifier = Modifier.testTag(Mp3ScreenTags.DISC_PREFIX + disc),
-                    )
+                    val inserted = disc in changerDiscs
+                    val insertedName = discInsertedDescription(disc)
+                    // Under the disc: whether it stands in the magazine. A disc that is out can't be chosen
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        FilterChip(
+                            selected = changerDisc == disc,
+                            onClick = { onDisc(disc) },
+                            enabled = inserted,
+                            label = { Text(stringResource(R.string.mp3_disc, disc)) },
+                            modifier = Modifier.testTag(Mp3ScreenTags.DISC_PREFIX + disc),
+                        )
+                        Switch(
+                            checked = inserted,
+                            onCheckedChange = { onInsert(disc, it) },
+                            modifier = Modifier
+                                .testTag(Mp3ScreenTags.DISC_INSERTED_PREFIX + disc)
+                                .semantics { contentDescription = insertedName },
+                        )
+                        Text(
+                            text = stringResource(R.string.mp3_disc_inserted),
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }

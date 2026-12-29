@@ -117,7 +117,17 @@ internal object Frames {
      * the number of the disc from bits 5…7 of the last byte and shows «Устр. Смены CD <диск>» (1…6; on the stand,
      * 2026-12-27). The state of the disc stays what the adapter sends in 2DC.
      */
-    fun changerDisc(disc: Int) = cyclic(0x2DA, 1_000, 0x80, 0x4A, 0x00, 0x26, disc.coerceIn(1, 6) shl 5)
+    fun changerDisc(disc: Int, inserted: Collection<Int> = emptyList()) =
+        cyclic(0x2DA, 1_000, 0x80, 0x4A, changerMagazine(inserted), 0x26, disc.coerceIn(1, 6) shl 5)
+
+    /**
+     * Byte 2 of 2DA — the discs that stand in the magazine of the changer: bit 1 says there are discs at all, bits 2…7
+     * stand for the discs 1…6. The firmware keeps the seven bits as `2DA.b2[1..7]` and lets the row «CD n» be chosen
+     * while bit 0 and bit n of that are set — the masks 3, 5, 9, 0x11, 0x21, 0x41 — or the same bits of a byte fed by
+     * the frames 2E2; so all six discs are 0xFE and the first alone is 0x06 (docs/ai-agents/cluster-fw/21.18,
+     * both on the stand, 2026-12-29). With nothing in the magazine the byte is 0, as the adapter always sent it
+     */
+    fun changerMagazine(inserted: Collection<Int>): Int = inserted.fold(if (inserted.isEmpty()) 0 else 0x02) { mask, disc -> mask or (1 shl (disc.coerceIn(1, 6) + 1)) }
 
     /** The id the phone module answers the questionnaire of the cluster on; its flow control comes back on 0x4C9. */
     const val PHONE_QUESTIONNAIRE_ID = 0x4B1

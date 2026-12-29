@@ -498,9 +498,13 @@ class ClusterLink(
                             scope.launch { answer(lines(current), event.first, event.count, event.listId) }
                         }
                         walked || asked == null -> {
-                            if (walked || event.listId != 0) setStack(player.state.value.folder, event.listId)
+                            if (walked || event.listId != 0) setStack(playerFolder(), event.listId)
                             if (event.listId != 0) current.id = event.listId
-                            scope.launch { announce(event.listId) }
+                            // The changer's list is announced once; the cluster that lost the id asks with 0 again and again while
+                            // it reloads, and a title every time would start its loading anew (on the stand, 2026-12-29) — then
+                            // the list goes under the 0 as it is
+                            val lost = changer() && !walked && event.listId == 0 && titleAt != 0L
+                            scope.launch { if (lost) answer(lines(current), event.first, event.count, 0) else announce(event.listId) }
                         }
                         else -> scope.launch { answer(lines(current), event.first, event.count, event.listId) }
                     }
@@ -514,8 +518,9 @@ class ClusterLink(
                     // list before held). The frame tells the kind of the line OK was on — a folder or a track —,
                     // and that finds the level the cluster shows: the one from the top of the stack where such
                     // a line stands on that row
-                    val folder = event.frame.id == ClusterIds.LIST
-                    val shown = levels.lastOrNull { level ->
+                    // The list of the changer is the disc's tracks: whatever frame the OK came in, it names a track of the disc
+                    val folder = event.frame.id == ClusterIds.LIST && !changer()
+                    val shown = if (changer()) null else levels.lastOrNull { level ->
                         levelLines[level.id]?.getOrNull(event.id)?.let { (it !is BrowseLine.Track) == folder } == true
                     }
                     if (shown != null && shown !== current) {
@@ -747,8 +752,17 @@ class ClusterLink(
 
     /** The list of the player goes to the cluster again, from its first part, with what the app walked to. */
     suspend fun showList() {
-        setStack(player.state.value.folder)
+        setStack(playerFolder())
         announce()
+    }
+
+    /**
+     * The folder the cluster is told of: the one the app shows — but the changer has no root of the library to show,
+     * the disc it plays is its top level, so with the app at the root the cluster gets the tracks of the disc
+     */
+    private fun playerFolder(): List<Int> {
+        val folder = player.state.value.folder
+        return if (changer() && folder.isEmpty()) listOf(store.state.value.headUnit.changerDisc - 1) else folder
     }
 
     /**
@@ -763,7 +777,10 @@ class ClusterLink(
         if (store.state.value.mode != Mode.CD_MP3 && store.state.value.mode != Mode.BT_MUSIC) return
         // The texts of the emulator were kept back while the app was walked: they go with the list
         player.sync()
-        transmit(ClusterMessages.title(current.id, levels.dropLast(1).map { it.id }), "Заголовок списка")
+        // The changer has no tree: the list is the disc's tracks, and the title names the disc alone — with the stack of
+        // levels above it the cluster would take the list for the folder tree of the disc, and the changer screen is gone
+        val above = if (changer()) emptyList() else levels.dropLast(1).map { it.id }
+        transmit(ClusterMessages.title(current.id, above), "Заголовок списка")
         titleAt = now()
         // The cluster wants a list of at least one line: an empty folder is told so in the only line
         sendPart(lines(current), 0, listId = listId)
@@ -771,7 +788,7 @@ class ClusterLink(
 
     /** The lines of the level as the cluster gets them: folders and tracks, no way up — «назад» is the way up. */
     private fun lines(level: Level): List<Pair<String, Int>> {
-        val lines = player.linesAt(level.path).filterNot { it is BrowseLine.Up }
+        val lines = if (changer()) discTracks(level.path).map { it as BrowseLine } else player.linesAt(level.path).filterNot { it is BrowseLine.Up }
         levelLines[level.id] = lines
         return if (lines.isEmpty()) listOf(EMPTY_LIST to ClusterEntry.TYPE_FOLDER) else lines.map(::line)
     }
@@ -1006,6 +1023,25 @@ class ClusterLink(
     private fun openedOnApp(place: ModulePlace) {
         val folder = if (store.state.value.music == MusicSource.IPOD) place.path.takeIf { it.firstOrNull() == IPOD_FOLDERS }?.drop(1) ?: return else place.path
         openOnApp(folder)
+    }
+
+    /**
+     * The disc mode with the changer of the profile — the cluster shows its changer screen then whatever chip of the
+     * page «Music» is marked (the chip "CD" turns the changer of the profile off itself). Decided by the profile and not
+     * by the chip: at link-up the chip of the page may not be restored yet, and the cluster must not get the root of the
+     * library for the list of a disc (on the stand, 2026-12-29)
+     */
+    private fun changer(): Boolean = store.state.value.headUnit.changer && store.state.value.mode.let { it == Mode.CD_MP3 || it == Mode.BT_MUSIC }
+
+    /**
+     * The tracks of the disc — the folder the disc is and everything inside it, tracks only: a disc of the changer has no
+     * folders, and the list the cluster asks for on «вправо» is the tracks of the disc (on the stand, 2026-12-29: with the
+     * folder tree in the answer the changer screen left for the menu)
+     */
+    private fun discTracks(path: List<Int>): List<BrowseLine.Track> {
+        val folder = Library.folder(player.state.value.library, path) ?: return emptyList()
+        return folder.tracks.mapIndexed { index, track -> BrowseLine.Track(TrackRef(path, index), track) } +
+            folder.folders.indices.flatMap { discTracks(path + it) }
     }
 
     /** The first track of the folder of the library at [path] — or of the first folder inside it that has one. */

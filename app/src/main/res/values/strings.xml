@@ -99,7 +99,9 @@
     <string name="mp3_device_ipod">iPod</string>
     <string name="mp3_device_line_in">Line In</string>
     <string name="mp3_disc">CD%1$d</string>
-    <string name="mp3_device_hint_changer">Чейнджер: на приборе — экран «Устр. Смены CD %1$d», списка на нём нет, папки и файлы выбираются здесь. Диск — папка в корне с тем же номером</string>
+    <string name="mp3_disc_inserted">Вставлен</string>
+    <string name="mp3_disc_inserted_name">Диск %1$d вставлен</string>
+    <string name="mp3_device_hint_changer">Чейнджер: на приборе — экран «Устр. Смены CD %1$d»; список треков диска приборка спрашивает сама — диск это папка в корне с тем же номером, без вложенных папок. Переключатель под диском — «Диск вставлен»: на приборе строка этого диска на странице «Устройств. смены CD» становится белой, без него — серой и её не выбрать</string>
     <plurals name="mp3_tracks">
         <item quantity="one">%1$d трек</item>
         <item quantity="few">%1$d трека</item>
