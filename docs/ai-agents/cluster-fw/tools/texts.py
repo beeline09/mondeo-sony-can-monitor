@@ -18,11 +18,18 @@ the other letters of the word.
 With `--main`, the names of the menu items of the main image (11 languages per record) are appended as the section
 «Menu»: the code is the address of the record.
 
-With `--tsv`, the same rows are written as tab-separated files for a spreadsheet that other people correct in:
-`texts.tsv` (the aligned sets and the menu names: a language per column), `others.tsv` (the texts outside the
-sets: a row per text), `windows.tsv` (the texts inside the pages). These files are also the original state of the
-Google Sheet where people correct the texts right in the cells: a later diff of the sheet against them gives every
-correction.
+With `--tsv`, the same rows are written as tab-separated files for a spreadsheet that other people correct in —
+a language per column everywhere: `texts.tsv` (the aligned sets and the menu names), `others.tsv` (the pages and the
+string tables of the language blocks, aligned across the languages by align_blocks), `windows.tsv` (the tail: the
+AUX / USB / Bluetooth / SD / iPod pages of every language and the ACC / CD / radio / limiter tables, mixed_pages).
+These files are also the original state of the Google Sheet where people correct the texts right in the cells: a
+later diff of the sheet against them gives every correction.
+
+The records of the region are `<len:u16> 00 00 <ptr:u32> <bytecode>` with the header `1F` (page) or `24` (pop-up
+line); texts inside are `<op> <len> <text>` (page_records, page_texts). Each language owns [its AUX / CD / USB / iPod
+/ dimming pages] [its phone set] [its pop-ups and other pages], but the first part lies at the end of the block of
+the previous language (align_blocks gives it back). The tail after the Portuguese pages holds the pages of all
+languages, language by language in the order MIXED_ORDER, and the loose ACC / CD / radio / limiter tables.
 """
 import argparse
 import difflib
