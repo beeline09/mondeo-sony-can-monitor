@@ -20,8 +20,9 @@ With `--main`, the names of the menu items of the main image (11 languages per r
 
 With `--tsv`, the same rows are written as tab-separated files for a spreadsheet that other people correct in:
 `texts.tsv` (the aligned sets and the menu names: a language per column), `others.tsv` (the texts outside the
-sets: a row per text), `windows.tsv` (the texts inside the pages); every file ends with the empty columns of a
-correction — the language, the corrected text, a comment.
+sets: a row per text), `windows.tsv` (the texts inside the pages). These files are also the original state of the
+Google Sheet where people correct the texts right in the cells: a later diff of the sheet against them gives every
+correction.
 """
 import argparse
 import os
@@ -371,9 +372,6 @@ def main():
                   menu_rows(open(args.main, "rb").read()) if args.main else {})
 
 
-FIX = ["Язык исправления", "Исправленный текст", "Комментарий"]
-
-
 def cell(text):
     """A cell for a spreadsheet: a value it would turn into a formula or a number gets a leading apostrophe."""
     text = str(text).replace("\t", " ").replace("\r", " ").replace("\n", " ")
@@ -386,20 +384,20 @@ def write_tsv(folder, rows, others, windows, pt_begin, menu):
     os.makedirs(folder, exist_ok=True)
     slots = ["EN", "DE", "IT", "FR", "ES", "TR", "RU", "NL", "PL", "SV"]
     with open(os.path.join(folder, "texts.tsv"), "w", encoding="utf-8") as f:
-        f.write("\t".join(["Код", "Набор"] + LANGS + ["Адрес EN (data-flash)", "RU, байт"] + FIX) + "\n")
+        f.write("\t".join(["Код", "Набор"] + LANGS + ["Адрес EN (data-flash)", "RU, байт"]) + "\n")
         for title, items in rows.items():
             for code, cells, sizes, en in items:
-                f.write("\t".join([cell(code), title] + [cell(cells[l]) for l in LANGS] + ["3000%06X" % en if en else "", str(sizes["RU"])] + [""] * 3) + "\n")
+                f.write("\t".join([cell(code), title] + [cell(cells[l]) for l in LANGS] + ["3000%06X" % en if en else "", str(sizes["RU"])]) + "\n")
         for code, names in sorted(menu.items()):
             cells = {l: (decode(n, l) if n else "") for l, n in zip(slots, names)}
             cells["PT"] = ""
             size = len(names[6]) if len(names) > 6 else 0
-            f.write("\t".join([cell(code), "Меню"] + [cell(cells[l]) for l in LANGS] + [code[5:], str(size)] + [""] * 3) + "\n")
+            f.write("\t".join([cell(code), "Меню"] + [cell(cells[l]) for l in LANGS] + [code[5:], str(size)]) + "\n")
     with open(os.path.join(folder, "others.tsv"), "w", encoding="utf-8") as f:
-        f.write("\t".join(["Код", "Язык", "Текст", "Байт"] + FIX) + "\n")
+        f.write("\t".join(["Код", "Язык", "Текст", "Байт"]) + "\n")
         for lang in LANGS:
             for off, raw in others[lang]:
-                f.write("\t".join([cell("T%06X" % off), lang, cell(decode(raw, lang)), str(len(raw))] + [""] * 3) + "\n")
+                f.write("\t".join([cell("T%06X" % off), lang, cell(decode(raw, lang)), str(len(raw))]) + "\n")
     with open(os.path.join(folder, "windows.tsv"), "w", encoding="utf-8") as f:
         # the pages repeat the same texts many times: a row per distinct text (of three bytes and more), where it is met
         groups = {}
@@ -407,11 +405,11 @@ def write_tsv(folder, rows, others, windows, pt_begin, menu):
             letters = sum(1 for b in raw if 0x41 <= b <= 0x7A or b >= 0x80 or 0x0B <= b <= 0x1F)
             if off >= pt_begin and len(raw) >= 3 and letters >= 2:
                 groups.setdefault(raw, []).append((off, wid))
-        f.write("\t".join(["Код", "Окна", "Текст", "Байт", "Повторов"] + FIX) + "\n")
+        f.write("\t".join(["Код", "Окна", "Текст", "Байт", "Повторов"]) + "\n")
         for raw, places in sorted(groups.items(), key=lambda kv: kv[1][0]):
             offs = sorted({"%02X" % wid for _, wid in places})
             f.write("\t".join([cell("W%06X" % places[0][0]), cell(" ".join(offs)), cell(decode(raw, "XX")), str(len(raw)),
-                               str(len(places))] + [""] * 3) + "\n")
+                               str(len(places))]) + "\n")
 
 
 if __name__ == "__main__":
