@@ -13,9 +13,3 @@
 /keystore.properties
 *.jks
 *.keystore
-# Pictures decoded from the instrument cluster firmware stay local (Ford property)
-/docs/ai-agents/cluster-fw/png/
-/docs/ai-agents/cluster-fw/png_all/
-/docs/ai-agents/cluster-fw/png_arrows/
-/docs/ai-agents/cluster-fw/sheets/
-/docs/ai-agents/cluster-fw/strings/

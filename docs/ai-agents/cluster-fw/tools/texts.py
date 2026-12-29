@@ -2,7 +2,7 @@
 """Texts of the cluster's external data-flash (the 2 MB image `*-flash.vbf`, mapped at 0x30000000) as one table per
 language: what to fix in the Russian translation.
 
-    python3 -I texts.py table <flash.bin> <out.md> [--main <main.bin>]
+    python3 -I texts.py table <flash.bin> <out.md> [--main <main.bin>] [--tsv <dir>]
 
 The text region (0xAD84B…0x10A9C0 of the image) holds eleven language blocks — EN, DE, IT, FR, ES, TR, RU, NL, PL, SV, PT
 — each a string table followed by display pages (windows: `1F 07 00 B9 00 03 00 <id>`, texts inside them `<op> <len>
@@ -17,8 +17,14 @@ the other letters of the word.
 
 With `--main`, the names of the menu items of the main image (11 languages per record) are appended as the section
 «Menu»: the code is the address of the record.
+
+With `--tsv`, the same rows are written as tab-separated files for a spreadsheet that other people correct in:
+`texts.tsv` (the aligned sets and the menu names: a language per column), `others.tsv` (the texts outside the
+sets: a row per text), `windows.tsv` (the texts inside the pages); every file ends with the empty columns of a
+correction — the language, the corrected text, a comment.
 """
 import argparse
+import os
 import re
 import struct
 import sys
@@ -252,9 +258,11 @@ def table(data):
         rows[title] = []
         for i in range(n):
             cells = {lang: decode(per_lang[lang][i][1], lang).replace("|", "\\\\|") if i < len(per_lang[lang]) else "" for lang in LANGS}
+            sizes = {lang: len(per_lang[lang][i][1]) if i < len(per_lang[lang]) else 0 for lang in LANGS}
             code = code_of(i) if code_of else "%s-%02d" % (title, i + 1)
             en = per_lang["EN"][i][0] if i < len(per_lang["EN"]) else None
-            rows[title].append(("%s @%06X" % (code, en) if en is not None else code, cells))
+            address = per_lang["EN"][i][0] if i < len(per_lang["EN"]) else 0
+            rows[title].append(("%s @%06X" % (code, en) if en is not None else code, cells, sizes, address))
 
     # 1. the «Volume» records: ten strings with the prefix `0B 02 00 00 4A 00 95`, ten records per language
     rec = [lo + m.start() for m in VOLUME.finditer(data[lo:hi])]
@@ -292,7 +300,8 @@ def table(data):
         sets = sets_between(data, begin, end)
         flat = [(off, x) for off, st in sets[1:] for x in st]
         known = {off for off, _ in phone[lang]}
-        others[lang] = [(off, x) for off, x in flat if off not in known]
+        # strings with control bytes (0x01…0x0A) are binary data the scanner took for text — about seven thousand
+        others[lang] = [(off, x) for off, x in flat if off not in known and not any(b < 0x0B and b != 0x07 for b in x)]
     return rows, blocks, others
 
 
@@ -322,6 +331,7 @@ def main():
     t.add_argument("flash")
     t.add_argument("out")
     t.add_argument("--main", help="the main image: add the names of the menu items")
+    t.add_argument("--tsv", help="a folder: also write the rows as tab-separated files for a spreadsheet")
     args = ap.parse_args()
     data = open(args.flash, "rb").read()
     rows, blocks, others = table(data)
@@ -333,7 +343,7 @@ def main():
         for title, items in rows.items():
             f.write("### %s (%d)\n\n" % (title, len(items)))
             f.write("| Код | " + " | ".join(LANGS) + " |\n|---|" + "---|" * len(LANGS) + "\n")
-            for code, cells in items:
+            for code, cells, _, _ in items:
                 f.write("| " + code + " | " + " | ".join(cells[l] for l in LANGS) + " |\n")
             f.write("\n")
         if args.main:
@@ -356,6 +366,52 @@ def main():
             if off >= begin:
                 f.write("| W%06X | %02X | %s |\n" % (off, wid, decode(raw, "XX").replace("|", "\\\\|")))
     print({t: len(v) for t, v in rows.items()}, "others:", {l: len(v) for l, v in others.items()}, "->", args.out)
+    if args.tsv:
+        write_tsv(args.tsv, rows, others, window_texts(data), blocks["PT"][0],
+                  menu_rows(open(args.main, "rb").read()) if args.main else {})
+
+
+FIX = ["Язык исправления", "Исправленный текст", "Комментарий"]
+
+
+def cell(text):
+    """A cell for a spreadsheet: a value it would turn into a formula or a number gets a leading apostrophe."""
+    text = str(text).replace("\t", " ").replace("\r", " ").replace("\n", " ")
+    plain = re.match(r"\s*[=+@-]", text) or re.fullmatch(r"\s*[-+.,:\d/%\s]+", text)
+    return ("'" + text) if plain and text.strip() else text
+
+
+def write_tsv(folder, rows, others, windows, pt_begin, menu):
+    """The rows of the table as tab-separated files; the codes are those of the Markdown table."""
+    os.makedirs(folder, exist_ok=True)
+    slots = ["EN", "DE", "IT", "FR", "ES", "TR", "RU", "NL", "PL", "SV"]
+    with open(os.path.join(folder, "texts.tsv"), "w", encoding="utf-8") as f:
+        f.write("\t".join(["Код", "Набор"] + LANGS + ["Адрес EN (data-flash)", "RU, байт"] + FIX) + "\n")
+        for title, items in rows.items():
+            for code, cells, sizes, en in items:
+                f.write("\t".join([cell(code), title] + [cell(cells[l]) for l in LANGS] + ["3000%06X" % en if en else "", str(sizes["RU"])] + [""] * 3) + "\n")
+        for code, names in sorted(menu.items()):
+            cells = {l: (decode(n, l) if n else "") for l, n in zip(slots, names)}
+            cells["PT"] = ""
+            size = len(names[6]) if len(names) > 6 else 0
+            f.write("\t".join([cell(code), "Меню"] + [cell(cells[l]) for l in LANGS] + [code[5:], str(size)] + [""] * 3) + "\n")
+    with open(os.path.join(folder, "others.tsv"), "w", encoding="utf-8") as f:
+        f.write("\t".join(["Код", "Язык", "Текст", "Байт"] + FIX) + "\n")
+        for lang in LANGS:
+            for off, raw in others[lang]:
+                f.write("\t".join([cell("T%06X" % off), lang, cell(decode(raw, lang)), str(len(raw))] + [""] * 3) + "\n")
+    with open(os.path.join(folder, "windows.tsv"), "w", encoding="utf-8") as f:
+        # the pages repeat the same texts many times: a row per distinct text (of three bytes and more), where it is met
+        groups = {}
+        for off, wid, raw in windows:
+            letters = sum(1 for b in raw if 0x41 <= b <= 0x7A or b >= 0x80 or 0x0B <= b <= 0x1F)
+            if off >= pt_begin and len(raw) >= 3 and letters >= 2:
+                groups.setdefault(raw, []).append((off, wid))
+        f.write("\t".join(["Код", "Окна", "Текст", "Байт", "Повторов"] + FIX) + "\n")
+        for raw, places in sorted(groups.items(), key=lambda kv: kv[1][0]):
+            offs = sorted({"%02X" % wid for _, wid in places})
+            f.write("\t".join([cell("W%06X" % places[0][0]), cell(" ".join(offs)), cell(decode(raw, "XX")), str(len(raw)),
+                               str(len(places))] + [""] * 3) + "\n")
 
 
 if __name__ == "__main__":

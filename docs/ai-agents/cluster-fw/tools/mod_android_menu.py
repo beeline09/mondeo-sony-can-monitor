@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds the item «Меню Android» / «Android Menu» to the main menu of the cluster firmware (motral 1122 preFL).
+"""Adds the item «Android» to the main menu of the cluster firmware (motral 1122 preFL).
 
     python3 -I mod_android_menu.py --main img/1122-preFL-main.bin --out build/mod/1122-preFL-main.bin [--gcc DIR]
 
@@ -12,8 +12,9 @@ What it does to the main image (loaded at 0x5000; chapter 05 of docs/ai-agents/c
   it is the first when the navigation is not available and the second when it is; the item count (the u16 at +8 of the
   header) becomes 11;
 * the nineteen literal-pool words that point at 0x7B9FC are pointed at the copy;
-* the item: `0x0100002A, name[11], available, on_open, icons, 0, 0, flag` — the names are «Android Menu» in every slot
-  but the Russian one («Меню Android» in the font codes of the cluster), `on_open` is the firmware's own «return 0»
+* the item: `0x0100002A, name[11], available, on_open, icons, 0, 0, flag` — all eleven name slots point at one string,
+  «Android» (not translated: the user's decision of 29.12.2026 — the name is the same in every language), `on_open` is
+  the firmware's own «return 0»
   (FUN_0004ba2c, that of «Trip computer»: nothing is opened yet), `icons` is the table of «CD» (0x7B8C0: the disc of the
   CD-MP3 function), `flag` is 0;
 * `available` is our function, compiled from the C below with the installed arm-none-eabi-gcc in big-endian Thumb (the
@@ -45,9 +46,7 @@ FRAME_RAW = 0x40006EDA   # the raw bytes of the frame 4D2
 FRAME_VALID = 0x40006C58  # bit 0: the frame is being received
 MAGIC = 0xA5
 
-NAME_EN = b"Android Menu\x00"
-NAME_RU = bytes([0x4D, 0x65, 0xAA, 0xD7, 0x20]) + b"Android\x00"   # «Меню Android»: М and е share the codes of M and e
-RU_SLOT = 6               # EN DE IT FR ES TR RU NL PL SV PT
+NAME = b"Android\x00"   # one string for all the eleven slots
 
 C_SOURCE = """int android_menu_available(void) {
     volatile unsigned char *raw = (volatile unsigned char *)0x%(RAW)08X;
@@ -98,12 +97,10 @@ def patch(main, gcc_dir=None):
 
     # our item
     str_en = MOD_BASE + 0x380
-    str_ru = str_en + len(NAME_EN)
     code = compile_available(gcc_dir)
     if len(code) > 0x80:
         sys.exit("the predicate is too big: %d bytes" % len(code))
     names = [str_en] * 11
-    names[RU_SLOT] = str_ru
     if len(ours_check := struct.pack(">18I", ITEM_TYPE, *names, CODE_BASE | 1, OPEN_RETURN_0, ICONS_CD, 0, 0, 0)) != ITEM_SIZE:
         sys.exit("the item record is not %d bytes" % ITEM_SIZE)
     ours = ours_check
@@ -113,7 +110,7 @@ def patch(main, gcc_dir=None):
     struct.pack_into(">H", new_header, 8, ITEMS + 1)
     record = bytes(new_header) + items[0] + ours + b"".join(items[1:])
     put(img, MOD_BASE, record)
-    put(img, str_en, NAME_EN + NAME_RU)
+    put(img, str_en, NAME)
     put(img, CODE_BASE, code)
 
     # the references to the record

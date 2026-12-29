@@ -42,9 +42,13 @@ Ghidra из `out/decomp.c`, `DAT_xxxxxxxx` — литералы/данные. О
 Эти главы — база знаний для ИИ-агентов: здесь есть имена функций и адреса. Для людей те же факты без них изложены на сайте
 <https://beeline09.github.io/convers_plus/>; приложение и симулятор ссылаются сюда как на `docs/ai-agents/cluster-fw/`.
 Скрипты разбора — в [`tools/`](tools/) (описание и порядок воспроизведения — в главе 01); образы прошивки, проект Ghidra,
-декомпилят, декодированные картинки (`png/`, `png_all/`, `png_arrows/`, `sheets/` — лежат в этом каталоге, git-ignored;
-восстанавливаются `tools/bitmaps.py export`, гл. 20) и таблица текстов всех языков (`strings/texts-all-locales.md`,
-git-ignored; собирается `tools/texts.py table`, гл. 17) — собственность Ford, в репозиторий не входят.
+декомпилят — только в рабочем пространстве, в репозиторий не входят. Декодированные картинки (`png/`, `png_all/`,
+`png_arrows/`, `sheets/`; восстанавливаются `tools/bitmaps.py export`, гл. 20) и таблица текстов всех языков
+(`strings/texts-all-locales.md` и `strings/*.tsv`; собирается `tools/texts.py table`, гл. 17) — собственность Ford,
+лежат в репозитории по решению пользователя (29.12.2026) — в ветке `master`; в публичную ветку `public` они не входят
+(восстанавливаются `tools/bitmaps.py export` и `tools/texts.py table`). Те же тексты для совместного исправления лежат в
+Google-таблице пользователя (гл. 17). Моды прошивки собираются отдельно — папка `FordConversPlusMod` рядом с
+приложением (образы, `tools/apply.py`, моды; гл. 21.22 и 02).
 
 Файлы `gen-*.md` генерируются скриптами (`tools/mkdoc.py`, `tools/dataflash_strings.py`, `tools/msgcentre/evmsg.py` +
 `q5table.py`) — править их руками не надо.
