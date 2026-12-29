@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.drop
@@ -30,6 +31,7 @@ import ru.mondeosonycan.adg.protocol.EmulatorState
 import ru.mondeosonycan.adg.protocol.EmulatorStore
 import ru.mondeosonycan.adg.protocol.Mode
 import ru.mondeosonycan.adg.protocol.MusicSource
+import ru.mondeosonycan.adg.protocol.Mp3State
 import ru.mondeosonycan.adg.protocol.NavigationState
 import ru.mondeosonycan.adg.protocol.RadioBand
 import ru.mondeosonycan.adg.protocol.RadioState
@@ -349,6 +351,27 @@ class ClusterLink(
                 }
             }
         }
+        // The texts of the track for the page of the iPod: the cluster forgets them when the number of the track in
+        // 2E9 or the count in 2E8 changes — those frames go from `EmulatorEngine` on the same change —, so they
+        // follow with a pause, and the cluster asks for the top of its list again after a choice on its keys, which
+        // the answer of the list must reach first. Nothing is sent while no track is chosen
+        scope.launch {
+            store.state.map { Triple(it.mode, it.usb.source, it.mp3) }.map { (mode, source, mp3) ->
+                mp3.takeIf { mode == Mode.USB && source == UsbSource.IPOD && it.trackName.isNotBlank() }
+            }.distinctUntilChanged().collectLatest { mp3 ->
+                if (mp3 != null) repeat(IPOD_TEXT_TIMES) { attempt ->
+                    delay(if (attempt == 0) IPOD_TEXT_DELAY_MS else IPOD_TEXT_AGAIN_MS)
+                    ipodTexts(mp3)
+                }
+            }
+        }
+    }
+
+    /** The name and the artist of the track as the texts of the module, one message after the other. */
+    private suspend fun ipodTexts(mp3: Mp3State) {
+        transmit(ClusterMessages.moduleText(ClusterMessages.MODULE_TEXT_TITLE, mp3.trackName), "iPod: название «${mp3.trackName}»", ClusterMessages.MODULE_ID)
+        delay(IPOD_TEXT_GAP_MS)
+        transmit(ClusterMessages.moduleText(ClusterMessages.MODULE_TEXT_ARTIST, mp3.artistName), "iPod: исполнитель «${mp3.artistName}»", ClusterMessages.MODULE_ID)
     }
 
     /**
@@ -1209,6 +1232,18 @@ class ClusterLink(
 
         /** How long after the app became the USB module the cluster is told the module is here: it follows the new function first. */
         private const val MODULE_WAKE_MS = 1_000L
+
+        /**
+         * The texts of the track for the page of the iPod: how long after the track changed the first pair goes —
+         * the frames of the number and the count are out by then, and so is the answer to the ask for the list that
+         * follows a choice on the keys of the cluster —, how long after that the second pair goes (the cluster
+         * forgot the texts of the first one on the stand, 2026-12-29, when they came before its frames), and the
+         * pause between the name and the artist.
+         */
+        private const val IPOD_TEXT_DELAY_MS = 1_500L
+        private const val IPOD_TEXT_AGAIN_MS = 4_000L
+        private const val IPOD_TEXT_GAP_MS = 400L
+        private const val IPOD_TEXT_TIMES = 2
 
         /** The line that leads to the next page of a long list of the module: no dots — the cluster's font has no ellipsis, and the answer with three of them was rejected on the stand (2026-12-28 20:11). */
         private const val MODULE_MORE = "Ещё"

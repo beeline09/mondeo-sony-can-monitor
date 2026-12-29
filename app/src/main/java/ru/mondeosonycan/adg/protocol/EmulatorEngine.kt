@@ -195,8 +195,18 @@ class EmulatorEngine(
                 // The frames of the source that was shown before go first: the USB and the iPod are told apart
                 // by more than the function in 1E6, and what is left of the other would stay on the cluster
                 Frames.SOURCE_IDS.map { Frames.cyclicRemove(it) }.go()
+                // With the iPod the track keeps its own frames; their collector sends them right after these
+                if (store.state.value.usb.source != UsbSource.IPOD) Frames.IPOD_TRACK_IDS.map { Frames.cyclicRemove(it) }.go()
                 frames.go()
             }
+        }
+        launch {
+            // The track of the iPod: its number and the count of the tracks as kept frames; the texts of it follow
+            // from `ClusterLink`, which waits for these. Without a chosen track the number is 0
+            store.state.map { state ->
+                state.mp3.takeIf { mode == Mode.USB && state.usb.source == UsbSource.IPOD }
+                    ?.let { Frames.ipodTrack(if (it.trackName.isBlank()) 0 else it.trackNumber, it.tracksCount) }
+            }.distinctUntilChanged().collectLatest { it?.go() }
         }
         launch { store.state.map { it.volumes }.distinctUntilChanged().collect { Frames.volumeFrames(it).go() } }
         launch { store.state.map { text(it) }.map { Frames.textLine(it) }.distinctUntilChanged().collect { send(it) } }

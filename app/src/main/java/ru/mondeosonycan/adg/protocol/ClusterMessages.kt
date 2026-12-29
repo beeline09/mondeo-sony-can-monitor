@@ -156,6 +156,25 @@ internal object ClusterMessages {
      */
     fun moduleAlive(): ByteArray = byteArrayOf(TYPE_MODULE.toByte(), CODE_MODULE_LIST.toByte(), 0, 0, 0, 0, 0)
 
+    /** The kind of a text of the track on the page of the iPod: [MODULE_TEXT_TITLE] is its name, [MODULE_TEXT_ARTIST] the artist. */
+    const val MODULE_TEXT_TITLE = 0x46
+    const val MODULE_TEXT_ARTIST = 0x42
+
+    /** The page of the iPod reads its two lines from the texts of the slot 0x14 of the module (0x4000A921 and 0x4000AA39 of the firmware). */
+    private const val MODULE_TEXT_SLOT = 0x14
+
+    /** The cluster keeps twenty characters of such a text. */
+    private const val MODULE_TEXT_MAX = 20
+
+    /**
+     * A text of the track for the page of the iPod («AUX - iPod», on the stand, 2026-12-29): `<kind> 14 01 01 <text>` to a
+     * zero byte, a message of the module. The page shows the name over the number of the track and the artist under it
+     * when the state of the module is 5 ([Frames.ipodState]); it forgets both texts whenever the number of the track
+     * in 2E9 or their count in 2E8 changes, so they follow those frames.
+     */
+    fun moduleText(kind: Int, text: String): ByteArray =
+        byteArrayOf(kind.toByte(), MODULE_TEXT_SLOT.toByte(), 0x01, 0x01) + ClusterCharset.encode(ClusterCharset.truncate(text.toConversText(), MODULE_TEXT_MAX)) + byteArrayOf(0)
+
     /**
      * A list of the menu «Навигация» of the cluster: [total] is the number of the names in the whole
      * list, [slot] the list (0 is «Люб. пользв.», 1 «Фавориты A-Z», 2 «Последнее исп.»), and the

@@ -157,7 +157,9 @@ class EmulatedPlayer(
     private fun show(emulation: EmulationState) {
         val chosen = emulation.current?.let { Library.track(emulation.library, it) }
         val flat = if (emulation.flat) Library.flat(emulation.library) else null
-        val count = flat?.size ?: Library.tracks(emulation.library, emulation.folder).size
+        // The count is that of the folder the chosen track lies in — the list of the iPod leads to tracks of folders
+        // the page of the app is not in —, and of the folder shown while nothing is chosen yet
+        val count = flat?.size ?: Library.tracks(emulation.library, emulation.current?.folder ?: emulation.folder).size
         val number = when {
             flat != null -> flat.indexOfFirst { it.ref == emulation.current } + 1
             else -> emulation.current?.index?.plus(1) ?: 1

@@ -166,9 +166,20 @@ internal object Frames {
         cyclic(0x4DC, 1_000, 0x68, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00),
         cyclic(0x1E7, 1_000, 0x00, 0x00, 0x00, 0x40),
         cyclic(0x2E7, 1_000, 0xFF, 0xFF, 0x01, 0x20),
-        cyclic(0x2E5, 1_000, 0x6D, 0x2D, 0x20, 0x11, 0x11),
+        moduleState(),
         cyclic(0x50F, 1_000, 0x11, 0x02, 0x08, 0xE9, 0x00, 0x0D, 0x01, 0x42),
     )
+
+    private fun moduleState() = cyclic(0x2E5, 1_000, 0x6D, 0x2D, 0x20, 0x11, 0x11)
+
+    /**
+     * The state of the module in 2E5 while the iPod plays: the same frame with bit 6 of byte 1 set. The page of the
+     * iPod («AUX - iPod») has a state of its own that the firmware counts of this frame (0x4000AC0E): with `2D`
+     * it is 0 and the page is empty, with `4D` it is 5 — the page of the track, «Трек N» with the name of the
+     * track over the number and the artist under it ([ClusterMessages.moduleText]); `25` (byte 1 without bit 5)
+     * is «Инициализация…», `AD`…`ED` «Поиск…», and bit 6 of byte 4 set to 2 or 3 «Поиск» (on the stand, 2026-12-29).
+     */
+    private fun ipodState() = cyclic(0x2E5, 1_000, 0x6D, 0x4D, 0x20, 0x11, 0x11)
 
     /**
      * The frames of the screen of a USB, iPod or Bluetooth module. The iPod is the same module with the
@@ -176,11 +187,32 @@ internal object Frames {
      * the USB one (on the stand, 2026-12-28), so it needs every frame of the module and not the function alone.
      */
     fun source(source: UsbSource): List<String> = when (source) {
-        UsbSource.IPOD -> moduleFrames().map { if (it == usbFunction()) ipodFunction() else it }
+        UsbSource.IPOD -> moduleFrames().map { frame ->
+            when (frame) {
+                usbFunction() -> ipodFunction()
+                moduleState() -> ipodState()
+                else -> frame
+            }
+        }
         else -> moduleFrames()
     }
 
     val SOURCE_IDS = listOf(0x1E6, 0x4DC, 0x1E7, 0x2E7, 0x2E5, 0x50F)
+
+    /** The ids of the frames of the track of the iPod, [ipodTrack]; they go away with the source. */
+    val IPOD_TRACK_IDS = listOf(0x2E9, 0x2E8)
+
+    /**
+     * The track the iPod plays, as the module tells it: 2E9 carries its number in the last word — the page of the
+     * iPod shows «Трек N» of it (0x4000AE6C of the firmware) —, and the count of the tracks in the low word of 2E8
+     * (0x4000A74C) is the length of the bar the page draws beside the track. The high word of 2E8 stays zero: a
+     * change of it makes the cluster open the menu «Дополнит. входа». A number of 0 leaves the page without the
+     * line of the track (on the stand, 2026-12-29).
+     */
+    fun ipodTrack(number: Int, total: Int): List<String> = listOf(
+        cyclic(0x2E9, 500, 0, 0, 0, 0, 0, 0, number shr 8, number),
+        cyclic(0x2E8, 500, 0, 0, total shr 8, total, 0),
+    )
 
     /** Eight characters of the line of 1E9, as a raw pipe carries them: the text of the screens "Phone" and "USB". */
     fun textLine(text: String): String {
