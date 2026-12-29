@@ -113,12 +113,27 @@ internal object Frames {
     fun changerFunction() = cyclic(0x1E6, 500, 0x00, 0x0C, 0xE8, 0x38)
 
     /**
+     * The frame 2DC of the adapter (`7F FF 00 00`: bits 5…7 of the first byte the state of the disc, bits 0…4 its index —
+     * 31 is «no changer») with the state [state] of the disc [disc]: the cluster keeps the state of the current disc
+     * and leaves the page of the list for its own page while the state is not 3 (`FUN_0005dce6`), entering it anew —
+     * and asking for the list anew — when the state is 3 again. See `ClusterLink.rejoinFunction`.
+     */
+    fun discState(state: Int, disc: Int = 0x1F) = cyclic(0x2DC, 1_000, (state shl 5) or disc, 0xFF, 0x00, 0x00)
+
+    /**
      * The frame 2DA of the adapter (`80 4A 00 26 20`) with the disc [disc] of the changer that plays: the cluster takes
      * the number of the disc from bits 5…7 of the last byte and shows «Устр. Смены CD <диск>» (1…6; on the stand,
      * 2026-12-27). The state of the disc stays what the adapter sends in 2DC.
      */
-    fun changerDisc(disc: Int, inserted: Collection<Int> = emptyList()) =
-        cyclic(0x2DA, 1_000, 0x80, 0x4A, changerMagazine(inserted), 0x26, disc.coerceIn(1, 6) shl 5)
+    fun changerDisc(disc: Int, inserted: Collection<Int> = emptyList(), listKind: Int = LIST_KIND_READY) =
+        cyclic(0x2DA, 1_000, listKind shl 6, 0x4A, changerMagazine(inserted), 0x26, disc.coerceIn(1, 6) shl 5)
+
+    /**
+     * Bits 6…7 of the first byte of 2DA (`80 …` of the adapter = 2): the cluster opens its page of the list only while
+     * they are 2 (`FUN_0005e992`); with another value a title only redraws the page it is on, see `ClusterLink.rejoinFunction`.
+     */
+    const val LIST_KIND_READY = 2
+    const val LIST_KIND_QUIET = 1
 
     /**
      * Byte 2 of 2DA — the discs that stand in the magazine of the changer: bit 1 says there are discs at all, bits 2…7

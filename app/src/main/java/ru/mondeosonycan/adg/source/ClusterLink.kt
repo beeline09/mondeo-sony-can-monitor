@@ -29,6 +29,7 @@ import ru.mondeosonycan.adg.protocol.ClusterIds
 import ru.mondeosonycan.adg.protocol.Destination
 import ru.mondeosonycan.adg.protocol.EmulatorState
 import ru.mondeosonycan.adg.protocol.EmulatorStore
+import ru.mondeosonycan.adg.protocol.Frames
 import ru.mondeosonycan.adg.protocol.Mode
 import ru.mondeosonycan.adg.protocol.MusicSource
 import ru.mondeosonycan.adg.protocol.Mp3State
@@ -232,11 +233,17 @@ class ClusterLink(
         }
     }
 
-    /** The stack for the folder at [path]: the levels it has in common with the present stack keep their ids; [reserve] is not given to a new one. */
-    private fun stackFor(path: List<Int>, reserve: Int? = null): List<Level> =
-        (0..path.size).map { depth -> path.take(depth) }.map { sub ->
+    /**
+     * The stack for the folder at [path]: the levels it has in common with the present stack keep their ids; [reserve] is
+     * not given to a new one. The tree starts at the root of the library — or at the disc the changer plays: the disc is
+     * the top of its tree, the cluster has no level above it (the page of the other discs is its own, 21.18)
+     */
+    private fun stackFor(path: List<Int>, reserve: Int? = null): List<Level> {
+        val from = if (changer()) 1 else 0
+        return (from..maxOf(from, path.size)).map { depth -> path.take(depth) }.map { sub ->
             levels.firstOrNull { it.path == sub } ?: Level(newLevelId().let { if (it == reserve) newLevelId() else it }, sub)
         }
+    }
 
     /** The stack now stands for the folder at [path]; the lines of the levels that are gone are forgotten. */
     private fun setStack(path: List<Int>, reserve: Int? = null) {
@@ -484,6 +491,7 @@ class ClusterLink(
                 // cluster by an earlier stack — as after the app was walked to another folder: the current
                 // level goes under that id
                 is ClusterEvent.ListRequest -> {
+                    if (event.listId != 0) lastAskedId = event.listId
                     val asked = levels.lastOrNull { it.id == event.listId }
                     val walked = cancelSync()
                     when {
@@ -500,9 +508,9 @@ class ClusterLink(
                         walked || asked == null -> {
                             if (walked || event.listId != 0) setStack(playerFolder(), event.listId)
                             if (event.listId != 0) current.id = event.listId
-                            // The changer's list is announced once; the cluster that lost the id asks with 0 again and again while
-                            // it reloads, and a title every time would start its loading anew (on the stand, 2026-12-29) — then
-                            // the list goes under the 0 as it is
+                            // In the mode of the changer the cluster asks with 0 whenever it enters its own page anew (after
+                            // a disc change or an OK); a title in answer to that starts its loading anew (on the stand,
+                            // 2026-12-29) — then the list goes under the 0 as it is
                             val lost = changer() && !walked && event.listId == 0 && titleAt != 0L
                             scope.launch { if (lost) answer(lines(current), event.first, event.count, 0) else announce(event.listId) }
                         }
@@ -518,14 +526,25 @@ class ClusterLink(
                     // list before held). The frame tells the kind of the line OK was on — a folder or a track —,
                     // and that finds the level the cluster shows: the one from the top of the stack where such
                     // a line stands on that row
-                    // The list of the changer is the disc's tracks: whatever frame the OK came in, it names a track of the disc
-                    val folder = event.frame.id == ClusterIds.LIST && !changer()
-                    val shown = if (changer()) null else levels.lastOrNull { level ->
+                    val folder = event.frame.id == ClusterIds.LIST
+                    val shown = levels.lastOrNull { level ->
                         levelLines[level.id]?.getOrNull(event.id)?.let { (it !is BrowseLine.Track) == folder } == true
                     }
                     if (shown != null && shown !== current) {
                         levels = levels.take(levels.indexOf(shown) + 1)
                         player.open(shown.path)
+                    }
+                    // The list the cluster shows is not the one the app believes it does — another disc was chosen in the app
+                    // and the cluster has not asked for its list yet (on the stand, 2026-12-29 18:20: OK on a track of the
+                    // previous disc took a folder of the new one). Known by the kind: the frame says whether the line is a
+                    // folder or a track, and the line of that number here is of the other kind. Nothing is chosen then; the
+                    // title under the id the cluster asks with makes it ask for the list anew
+                    val row = levelLines[current.id]?.getOrNull(event.id)
+                    if (row != null && (row is BrowseLine.Track) != (event.frame.id != ClusterIds.LIST)) {
+                        Log.d(TAG, "выбор прибора оставлен: строка ${event.id} здесь иного рода, чем приборка показала — её список устарел")
+                        if (lastAskedId != 0) current.id = lastAskedId
+                        scope.launch { announce() }
+                        return
                     }
                     when (val chosen = levelLines[current.id]?.getOrNull(event.id)) {
                         // Into the folder: a new level on top of the stack. The cluster closes the list on OK, and
@@ -753,7 +772,51 @@ class ClusterLink(
     /** The list of the player goes to the cluster again, from its first part, with what the app walked to. */
     suspend fun showList() {
         setStack(playerFolder())
+        val quiet = changer() && rejoinFunction()
         announce()
+        if (quiet) {
+            // The page of the disc is served by now; the page of the list may open again
+            delay(DISC_READY_GAP_MS)
+            val loud = Frames.changerDisc(playerFolder().first().let { it + 1 }, store.state.value.headUnit.changerDiscs)
+            write(loud, "Чейнджер: вид списка снова 2 — страница списка может открываться", fromCluster = false)
+            send(loud)
+        }
+    }
+
+    /** The disc the cluster was told of the last time in the mode of the changer; null when it was not told of one. */
+    private var toldDisc: Int? = null
+
+    /** The id the cluster asked the list with the last time: the one it asks with again when it shows its page anew. */
+    private var lastAskedId = 0
+
+    /**
+     * In the mode of the changer the cluster draws the list on its page itself, out of what it loaded when it entered
+     * that page — a new title only redraws it: after another disc was chosen in the app the old list stood until an OK
+     * (on the stand, 2026-12-29 18:26). What makes it enter its page is the state of the disc (`FUN_0005dce6`: while it
+     * is not 3 its own page is asked for anew, with the id 0) — so the new disc is «loading» in 2DC for a moment and then
+     * ready again, as a changer does. While it loads, and until its page is served after the title, the bits of the list
+     * kind in 2DA are not 2: then the page of the list does not open beside it, and the cluster takes an answer only for
+     * its last request (on the stand, 18:53…19:03: with both pages asking, the answer for the page of the disc was
+     * dropped and its old rows stayed, cut to the count of the new list). Tells whether the kind is left quiet for
+     * `showList` to restore. Nothing of this on the first list of the mode: the cluster enters the function by itself then
+     */
+    private suspend fun rejoinFunction(): Boolean {
+        val disc = playerFolder().firstOrNull() ?: return false
+        val told = toldDisc
+        toldDisc = disc
+        if (told == null || told == disc) return false
+        val head = store.state.value.headUnit
+        suspend fun sendLines(state: Int, kind: Int, note: String) = listOf(
+            Frames.discState(state, disc + 1),
+            Frames.changerDisc(disc + 1, head.changerDiscs, kind),
+        ).forEach {
+            write(it, note, fromCluster = false)
+            send(it)
+        }
+        sendLines(DISC_LOADING, Frames.LIST_KIND_QUIET, "Чейнджер: диск ${disc + 1} «загружается» — приборка войдёт в свою страницу и спросит список")
+        delay(DISC_LOAD_MS)
+        sendLines(DISC_READY, Frames.LIST_KIND_QUIET, "Чейнджер: диск готов, вид списка пока не 2 — страница списка не открывается")
+        return true
     }
 
     /**
@@ -777,9 +840,7 @@ class ClusterLink(
         if (store.state.value.mode != Mode.CD_MP3 && store.state.value.mode != Mode.BT_MUSIC) return
         // The texts of the emulator were kept back while the app was walked: they go with the list
         player.sync()
-        // The changer has no tree: the list is the disc's tracks, and the title names the disc alone — with the stack of
-        // levels above it the cluster would take the list for the folder tree of the disc, and the changer screen is gone
-        val above = if (changer()) emptyList() else levels.dropLast(1).map { it.id }
+        val above = levels.dropLast(1).map { it.id }
         transmit(ClusterMessages.title(current.id, above), "Заголовок списка")
         titleAt = now()
         // The cluster wants a list of at least one line: an empty folder is told so in the only line
@@ -788,7 +849,7 @@ class ClusterLink(
 
     /** The lines of the level as the cluster gets them: folders and tracks, no way up — «назад» is the way up. */
     private fun lines(level: Level): List<Pair<String, Int>> {
-        val lines = if (changer()) discTracks(level.path).map { it as BrowseLine } else player.linesAt(level.path).filterNot { it is BrowseLine.Up }
+        val lines = player.linesAt(level.path).filterNot { it is BrowseLine.Up }
         levelLines[level.id] = lines
         return if (lines.isEmpty()) listOf(EMPTY_LIST to ClusterEntry.TYPE_FOLDER) else lines.map(::line)
     }
@@ -1033,17 +1094,6 @@ class ClusterLink(
      */
     private fun changer(): Boolean = store.state.value.headUnit.changer && store.state.value.mode.let { it == Mode.CD_MP3 || it == Mode.BT_MUSIC }
 
-    /**
-     * The tracks of the disc — the folder the disc is and everything inside it, tracks only: a disc of the changer has no
-     * folders, and the list the cluster asks for on «вправо» is the tracks of the disc (on the stand, 2026-12-29: with the
-     * folder tree in the answer the changer screen left for the menu)
-     */
-    private fun discTracks(path: List<Int>): List<BrowseLine.Track> {
-        val folder = Library.folder(player.state.value.library, path) ?: return emptyList()
-        return folder.tracks.mapIndexed { index, track -> BrowseLine.Track(TrackRef(path, index), track) } +
-            folder.folders.indices.flatMap { discTracks(path + it) }
-    }
-
     /** The first track of the folder of the library at [path] — or of the first folder inside it that has one. */
     private fun firstTrack(path: List<Int>): BrowseLine.Track? {
         val node = Library.folder(player.state.value.library, path) ?: return null
@@ -1250,6 +1300,12 @@ class ClusterLink(
 
         /** How long after OK on the cluster a change of the player is still taken for the cluster's own doing. */
         private const val CLUSTER_OPEN_SETTLE_MS = 2_000L
+
+        /** How long the new disc of the changer is «loading» in 2DC before it is ready, and how long after the title the kind of the list is 2 again, see `rejoinFunction`. */
+        private const val DISC_LOAD_MS = 4_000L
+        private const val DISC_READY_GAP_MS = 2_500L
+        private const val DISC_LOADING = 1
+        private const val DISC_READY = 3
 
         /** How long after the app left a page the requests of the cluster for that page are left alone. */
         private const val MODE_SETTLE_MS = 10_000L
