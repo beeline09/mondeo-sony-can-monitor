@@ -25,6 +25,13 @@ enum class Mode {
      * the app builds every frame, which is what a head unit of its own would do.
      */
     USB,
+
+    /**
+     * The item «Android» of the modded cluster (FordConversPlusMod). The adapter is a raw pipe as in [USB]; the
+     * app tells the cluster that the head unit is on — its profile with the frames of the navigation — and nothing of
+     * a source, so the cluster stays on the pages of the mod and shows the navigation pane on them as on its own.
+     */
+    MOD_MENU,
 }
 
 /** One line of the phone book of the cluster: the name it shows and the number OK dials. */
@@ -468,4 +475,4 @@ class EmulatorStore {
 }
 
 /** Whether the adapter is a raw pipe in this mode and every frame comes from the app. */
-fun Mode.isRaw(): Boolean = this == Mode.PHONE || this == Mode.USB
+fun Mode.isRaw(): Boolean = this == Mode.PHONE || this == Mode.USB || this == Mode.MOD_MENU

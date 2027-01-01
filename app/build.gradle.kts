@@ -72,6 +72,7 @@ kotlin {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    implementation(project(":modmenu"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.usb.serial.android)
 

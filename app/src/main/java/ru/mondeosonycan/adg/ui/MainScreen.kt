@@ -26,6 +26,8 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -43,16 +45,25 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.ExperimentalComposeApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -60,6 +71,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -76,6 +88,9 @@ import ru.mondeosonycan.adg.protocol.Mode
 import ru.mondeosonycan.adg.protocol.musicSource
 import ru.mondeosonycan.adg.settings.Mp3Mode
 import ru.mondeosonycan.adg.source.ClusterLink
+import ru.mondeosonycan.adg.source.ModMenuHost
+import ru.mondeosonycan.modmenu.ui.ModExtraTab
+import ru.mondeosonycan.modmenu.ui.ModMenuScreen
 import ru.mondeosonycan.adg.source.EmulatedPlayer
 import ru.mondeosonycan.adg.source.NavigatorRequest
 
@@ -136,6 +151,30 @@ fun MainScreen(
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    // The mode under the title: the usual app («Эмуляция») or the modded cluster's menu («Mod Menu Android») — a
+    // mode of the emulation of its own: the adapter is a pipe, the cluster is told the head unit is on, nothing more
+    val modMenu by remember { store.state.map { it.mode == Mode.MOD_MENU }.distinctUntilChanged() }.collectAsStateWithLifecycle(initialValue = store.state.value.mode == Mode.MOD_MENU)
+    // The tree of the mod's item with its session: the pages of the cluster follow the tree, the keys of the cluster
+    // come back as the frames of 0x610; the cluster keeps its stock functions for navigation and the phone
+    val modHost = remember(link) { ModMenuHost(context.applicationContext, player, store, { player.state.value.library }, scope) }
+    DisposableEffect(link) {
+        modHost.sender = link::sendRaw
+        link.modMenuKey = modHost::mediaKey
+        onDispose {
+            modHost.sender = { }
+            link.modMenuKey = null
+        }
+    }
+    LaunchedEffect(link) {
+        link.modEvents.collect { modHost.onClusterEvent(it) }
+    }
+    LaunchedEffect(modMenu) {
+        if (modMenu) {
+            // the head unit is told to be on first, then the root of the tree goes to the cluster
+            delay(800)
+            modHost.session.showRoot()
+        }
+    }
 
     // OK in the menu «Навигация» of the cluster: the navigator is opened with what was chosen, or the
     // guidance is cancelled; either way the user is told here
@@ -197,7 +236,18 @@ fun MainScreen(
                 Spacer(Modifier.statusBarsPadding())
             } else {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.app_name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    title = {
+                        Column {
+                            Text(stringResource(R.string.app_title), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            // The mode of the app is chosen in a drop-down under the title. «Mod Menu Android» is a
+                            // mode of its own: nothing of a source is emulated (the cluster would leave the page of
+                            // the mod for the function emulated), only the head unit is on — with its navigation
+                            ModeSwitch(modMenu = modMenu, onSelect = { mod ->
+                                store.setMode(if (mod) Mode.MOD_MENU else Mode.OFF)
+                                if (mod) scope.launch { pagerState.scrollToPage(0) }
+                            })
+                        }
+                    },
                     actions = {
                         if (statusInAppBar) {
                             StatusChip(
@@ -214,7 +264,21 @@ fun MainScreen(
             }
         },
     ) { padding ->
-        Row(
+        if (modMenu) {
+            // The mode «Mod Menu Android»: the tree of the mod's item, and the stock functions of the cluster that
+            // work in parallel with it — the navigation and the phone, as on the pages of the emulation
+            ModMenuScreen(
+                session = modHost.session,
+                tree = { modHost.tree.value },
+                onChange = modHost::changed,
+                platform = modHost.platform,
+                modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
+                extraTabs = listOf(
+                    ModExtraTab(stringResource(R.string.tab_navigation)) { NavigationScreen(state.navigation, store, Modifier.fillMaxSize()) },
+                    ModExtraTab(stringResource(R.string.tab_phone)) { PhoneScreen(state.phone, store, Modifier.fillMaxSize()) },
+                ),
+            )
+        } else Row(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -299,6 +363,38 @@ fun MainScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The mode of the app in the subtitle under the title, as a drop-down: «Эмуляция» — the usual app, or
+ * «Mod Menu Android» — the menu of the modded cluster. A tap opens the list, a choice switches the pages below.
+ */
+@Composable
+private fun ModeSwitch(modMenu: Boolean, onSelect: (Boolean) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            modifier = Modifier.clickable { open = true }.padding(top = 2.dp, bottom = 2.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(if (modMenu) R.string.mode_mod_menu else R.string.mode_emulation),
+                style = MaterialTheme.typography.labelMedium,
+            )
+            // The arrow of a drop-down, as a glyph: the app has no icon set of its own
+            Text("▾", style = MaterialTheme.typography.labelMedium)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.mode_emulation)) },
+                onClick = { onSelect(false); open = false },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.mode_mod_menu)) },
+                onClick = { onSelect(true); open = false },
+            )
         }
     }
 }

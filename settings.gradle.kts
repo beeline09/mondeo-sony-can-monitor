@@ -44,3 +44,4 @@ dependencyResolutionManagement {
 rootProject.name = "MondeoSonyCAN"
 
 include(":app")
+include(":modmenu")

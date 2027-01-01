@@ -130,6 +130,9 @@ interface MonitorList {
  * [NavigationState.lists], and the station lists of the radio bands, see [EmulatorState.stations]. OK in
  * the menu «Навигация» is told to the app as a [NavigatorRequest]; «Отм.проводн.» ends the guidance.
  */
+/** The frame the modded cluster sends the keys of its «Android» page with. */
+private const val MOD_MENU_EVENT_ID = 0x610
+
 class ClusterLink(
     private val player: EmulatedPlayer,
     private val store: EmulatorStore,
@@ -172,10 +175,18 @@ class ClusterLink(
 
     private val _navigator = MutableSharedFlow<NavigatorRequest>(extraBufferCapacity = TAB_BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
 
+    /** A key of the head unit while the app drives the item «Android» of the modded cluster (Mode.MOD_MENU): what it
+     * did for the console, or null — the key is not the mod's, and the usual handling follows. */
+    var modMenuKey: ((Int) -> String?)? = null
+
     /** What the user chose in the menu «Навигация» of the cluster with its keys. */
     val navigator: SharedFlow<NavigatorRequest> = _navigator
 
     private val _dials = MutableSharedFlow<String>(extraBufferCapacity = TAB_BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** The frames of the cluster that the pages of the item «Android» go by (0x610): a key, the row under the cursor, the page. */
+    private val _modEvents = MutableSharedFlow<ByteArray>(extraBufferCapacity = TAB_BUFFER, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    val modEvents: SharedFlow<ByteArray> = _modEvents
 
     /** The number the cluster asks to dial with OK on a line of the book or of a list of calls, or with «Перезвонить». */
     val dials: SharedFlow<String> = _dials
@@ -427,6 +438,7 @@ class ClusterLink(
             else -> {}
         }
         val frame = ClusterFrame.parse(line) ?: return
+        if (frame.id == MOD_MENU_EVENT_ID) _modEvents.tryEmit(frame.bytes.copyOf())
         val event = frame.decode()
         write("CH %03X %s".format(Locale.US, frame.id, frame.hex()), event.describe(), fromCluster = true)
         if (event !is ClusterEvent.Stations) Log.d(TAG, "← ${"%03X".format(frame.id)} ${frame.hex()}: ${event.describe()}")

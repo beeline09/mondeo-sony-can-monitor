@@ -97,6 +97,7 @@ class EmulatorEngine(
                 Mode.RADIO -> runRadio()
                 Mode.AUX -> runAux()
                 Mode.PHONE, Mode.USB -> runRaw(mode)
+                Mode.MOD_MENU -> runModMenu()
             }
         }
     }
@@ -234,6 +235,33 @@ class EmulatorEngine(
             send(Frames.navigationEnabled(false))
             if (tick == 0) sendMode(Frames.modeOff()) else if (tick % 2 == 0) send(Frames.modeOff())
             tick++
+            delay(500)
+        }
+    }
+
+    /**
+     * The item «Android» of the modded cluster: the adapter is a pipe, the profile of the head unit goes with its
+     * «on» frames — the cluster then takes the navigation, and its pages (those of the mod too) show the navigation
+     * pane —, the volumes and the block of the navigation go as in the other raw modes; nothing of a source does, the
+     * pages are the mod's own (MainScreen, ModMenuHost).
+     */
+    private suspend fun runModMenu() = coroutineScope {
+        send(Frames.rawHeadUnit())
+        delay(60)
+        launch { store.state.map { it.headUnit }.distinctUntilChanged().collect { it.lines(raw = true).forEach { line -> send(line); delay(20) } } }
+        launch { store.state.map { it.volumes }.distinctUntilChanged().collect { Frames.volumeFrames(it).forEach { line -> send(line); delay(20) } } }
+        var wasRunning = false
+        while (true) {
+            val state = store.state.value
+            val running = state.navigation.started
+            val arrow = Arrows.all.getOrNull(state.navigation.arrow)
+            val block = when {
+                running && arrow != null -> Frames.navigationBlock(state.navigation, arrow.code)
+                wasRunning -> Frames.navigationOffBlock()
+                else -> emptyList()
+            }
+            block.forEach { send(it) }
+            wasRunning = running
             delay(500)
         }
     }

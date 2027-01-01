@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import ru.mondeosonycan.adg.protocol.EmulatorEngine
 import ru.mondeosonycan.adg.protocol.EmulatorStore
+import ru.mondeosonycan.adg.protocol.Mode
 import ru.mondeosonycan.adg.settings.Mp3Mode
 import ru.mondeosonycan.adg.settings.Settings
 import ru.mondeosonycan.adg.source.ActiveSessionsSource
@@ -77,7 +78,11 @@ class AppContainer(app: Application) {
 
     init {
         link.callLogReader = { callLog.read() }
-        link.onKey = HeadUnitKeys(state, player, settings, app.getSystemService(AudioManager::class.java))::press
+        val headUnitKeys = HeadUnitKeys(state, player, settings, app.getSystemService(AudioManager::class.java))
+        link.onKey = { code ->
+            // the keys of the head unit belong to the item «Android» of the modded cluster while the app drives it
+            (if (state.state.value.mode == Mode.MOD_MENU) link.modMenuKey?.invoke(code) else null) ?: headUnitKeys.press(code)
+        }
     }
 
     init {

@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MondeoConver+ Support</string>
+    <string name="app_title">Convers+ CanBus</string>
+    <string name="mode_emulation">Эмуляция</string>
+    <string name="mode_mod_menu">Mod Menu Android</string>
+    <string name="mode_choose">Выбор режима</string>
+    <string name="mod_page_sent">Отправлено приборке: %1$d строк</string>
+    <string name="tab_media">Media</string>
+    <string name="tab_mod_params">Параметры</string>
+    <string name="param_menu_icons">Иконки меню</string>
+    <string name="src_radio">Радио</string>
+    <string name="src_youtube">Youtube</string>
+    <string name="src_yandex">Яндекс музыка</string>
+    <string name="yt_recent">Недавние</string>
+    <string name="yt_history">Моя история</string>
+    <string name="yt_playlists">Плейлисты</string>
+    <string name="yt_subscriptions">Подписки</string>
+    <string name="ya_wave">Моя волна</string>
+    <string name="ya_top100">Топ 100</string>
+    <string name="ya_favorites">Мои любимые</string>
+    <string name="track_1">Трек 1</string>
 
     <string name="tab_off">OFF</string>
     <string name="tab_mp3">Music</string>

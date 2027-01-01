@@ -25,7 +25,7 @@ enum class Destination(val mode: Mode?) {
             Mode.CD_MP3, Mode.BT_MUSIC, Mode.AUX, Mode.USB -> MP3
             Mode.RADIO -> RADIO
             Mode.PHONE -> PHONE
-            null -> null
+            Mode.MOD_MENU, null -> null
         }
     }
 }
